@@ -152,3 +152,21 @@ export const LANDMARKS_FLEXIONES = {
   izquierdo: { hombro: 11, codo: 13, muneca: 15, cadera: 23, tobillo: 27 },
   derecho: { hombro: 12, codo: 14, muneca: 16, cadera: 24, tobillo: 28 }
 };
+
+
+// ==================================================
+// ZANCADA (vista lateral)
+// ==================================================
+//
+// El lado elegido es el de la pierna DELANTERA,
+// que debe quedar hacia la cámara.
+// El hombro solo se usa para la inclinación del tronco.
+//
+// IZQUIERDO: 11 hombro, 23 cadera, 25 rodilla, 27 tobillo
+// DERECHO:   12 hombro, 24 cadera, 26 rodilla, 28 tobillo
+// ==================================================
+
+export const LANDMARKS_ZANCADA = {
+  izquierdo: { hombro: 11, cadera: 23, rodilla: 25, tobillo: 27 },
+  derecho: { hombro: 12, cadera: 24, rodilla: 26, tobillo: 28 }
+};

@@ -48,3 +48,16 @@ export const PARAMETROS_FLEXIONES = {
   arriba: 155, inicio: 140, abajo: 90, excursionMinima: 30, framesMovimientoMinimos: 3,
   inclinacionMaximaPlancha: 45, desviacionMaximaCadera: 20, framesErrorConsecutivos: 3,
 };
+// ZANCADA (vista lateral, ángulo de la rodilla DELANTERA cadera-rodilla-tobillo, en grados). A calibrar:
+// - arriba 160: pierna delantera casi extendida -> "preparado" y cierre del intento al volver
+// - inicio 140: por debajo empieza el intento (histéresis con arriba)
+// - abajo 100: profundidad suficiente (la técnica habitual busca unos 90º; se deja margen para el ruido de MediaPipe)
+// - excursionMinima 25 y framesMovimientoMinimos 3: un intento sin profundidad solo se registra si se movió al
+//   menos 25º durante 3 fotogramas
+// - inclinacionMaxima 30: grados máximos del tronco (hombro-cadera) respecto a la vertical; más estricto que los
+//   50º de la sentadilla porque en la zancada el tronco debe ir casi vertical
+// - framesErrorConsecutivos 3: el aviso del tronco salta si se supera el límite 3 fotogramas seguidos
+export const PARAMETROS_ZANCADA = {
+  arriba: 160, inicio: 140, abajo: 100, excursionMinima: 25, framesMovimientoMinimos: 3,
+  inclinacionMaxima: 30, framesErrorConsecutivos: 3,
+};

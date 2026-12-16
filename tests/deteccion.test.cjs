@@ -333,3 +333,73 @@ test('adaptador flexiones: una sesión completa llega al historial y al resumen 
   assert.equal(sesion.historial()[0].resultado, 'Correcta'); assert.equal(sesion.resumen().correctas, 1);
   assert.ok(sesion.resumen().metricas.some(m => m.etiqueta === 'Cadera caída o levantada'));
 });
+
+// ==================================================
+// ZANCADA (vista lateral, pierna delantera)
+// ==================================================
+// Cadera en (0,0), rodilla delantera en (0,100) y tobillo colocado para que el ángulo de la rodilla sea `a`.
+// El hombro se coloca con una inclinación del tronco `incl` respecto a la vertical (como en la sentadilla).
+const zancada = cargarPerezoso('../.test-build/ejercicios/zancada.js');
+function frameZancada(e, a, { incl = 0, hombro = true, visRodilla = 1 } = {}) {
+  const c = punto(0, 0), r = punto(0, 100, visRodilla), t = tercerPunto(c, r, a);
+  const h = hombro ? punto(100 * Math.sin(rad(incl)), -100 * Math.cos(rad(incl))) : null;
+  return zancada.analizarZancada(e, h, c, r, t);
+}
+function cicloZancada(e, angles = [170, 135, 115, 95, 115, 135, 170], opts) {
+  return angles.map(a => frameZancada(e, a, opts)).at(-1);
+}
+test('zancada: repetición completa cuenta al volver arriba y es correcta', () => {
+  const e = zancada.crearEstadoZancada(); const r = cicloZancada(e);
+  for (let i = 0; i < 10; i++) frameZancada(e, 170);
+  assert.equal(r.repeticionSumada, true); assert.equal(e.repeticiones, 1); assert.equal(e.historial.length, 1);
+  assert.equal(e.historial[0].resultado, 'Correcta'); assert.equal(zancada.calcularResumenSesionZancada(e.historial).correctas, 1);
+});
+test('zancada: profundidad insuficiente se registra sin sumar y no contamina la siguiente', () => {
+  const e = zancada.crearEstadoZancada(); cicloZancada(e, [170, 135, 120, 110, 120, 135, 170]); cicloZancada(e);
+  assert.equal(e.repeticiones, 1); assert.deepEqual(e.historial.map(r => r.errorProfundidad), [true, false]);
+  assert.equal(e.historial[0].numeroRepeticion, null); assert.match(e.historial[0].resultado, /Profundidad insuficiente/);
+  const s = zancada.calcularResumenSesionZancada(e.historial); assert.equal(s.profundidadInsuficiente, 1); assert.equal(s.correctas, 1);
+});
+test('zancada: ruido, un pico de un fotograma y una posición inicial baja no crean registros', () => {
+  const e = zancada.crearEstadoZancada();
+  cicloZancada(e, [95, 120, 95]); cicloZancada(e, [170, 150, 145, 170]); cicloZancada(e, [170, 130, 170]);
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+});
+test('zancada: usa la misma medida de inclinación del tronco que la sentadilla', () => {
+  assert.equal(zancada.calcularInclinacionTronco, squat.calcularInclinacionTronco);
+});
+test('zancada: inclinación del tronco persistente activa el aviso y no pasa al siguiente intento', () => {
+  const e = zancada.crearEstadoZancada(); frameZancada(e, 170);
+  for (const a of [135, 115, 95, 115, 135]) frameZancada(e, a, { incl: 40 });
+  frameZancada(e, 170); cicloZancada(e);
+  assert.deepEqual(e.historial.map(r => r.errorTronco), [true, false]);
+  assert.match(e.historial[0].resultado, /Inclinación del tronco/); assert.ok(e.historial[0].inclinacionTroncoMaxima > 35);
+});
+test('zancada: tronco dentro del margen o un pico de 2 fotogramas no activan el aviso', () => {
+  const e = zancada.crearEstadoZancada(); cicloZancada(e, undefined, { incl: 25 });
+  frameZancada(e, 170); frameZancada(e, 135, { incl: 45 }); frameZancada(e, 115, { incl: 45 });
+  for (const a of [95, 115, 135, 170]) frameZancada(e, a);
+  assert.deepEqual(e.historial.map(r => r.errorTronco), [false, false]);
+});
+test('zancada: hombro perdido deja el tronco no evaluado (ni error ni correcta)', () => {
+  const e = zancada.crearEstadoZancada(); frameZancada(e, 170); frameZancada(e, 135); frameZancada(e, 115, { hombro: false });
+  for (const a of [95, 115, 135, 170]) frameZancada(e, a);
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].errorTronco, false); assert.equal(e.historial[0].evaluacionCompleta, false);
+  const s = zancada.calcularResumenSesionZancada(e.historial); assert.equal(s.correctas, 0); assert.equal(s.noEvaluadas, 1);
+});
+test('zancada: rodilla con visibilidad < 0,7 interrumpe y obliga a volver arriba', () => {
+  const e = zancada.crearEstadoZancada(); frameZancada(e, 170); frameZancada(e, 135);
+  const r = frameZancada(e, 115, { visRodilla: 0.5 }); assert.equal(Number.isFinite(r.anguloRodilla), false);
+  frameZancada(e, 95); frameZancada(e, 170); assert.equal(e.historial.length, 0);
+  cicloZancada(e); assert.equal(e.repeticiones, 1);
+});
+test('adaptador zancada: puntos del lado izquierdo, hombro opcional y sesión completa', () => {
+  const a = adaptadores.ADAPTADORES.zancada;
+  const visibles = { 23: punto(.5, .4), 25: punto(.5, .6), 27: punto(.45, .8) };
+  const sinHombro = adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'izquierdo', lienzo);
+  assert.equal(sinHombro.faltaObligatorio, false); assert.equal(sinHombro.puntos.hombro, null);
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'derecho', lienzo).faltaObligatorio, true);
+  const sesion = a.crearSesion(); const c = punto(0, 0), r = punto(0, 100), h = punto(0, -100);
+  let ultimo; for (const ang of [170, 135, 95, 135, 170]) ultimo = sesion.analizar({ hombro: h, cadera: c, rodilla: r, tobillo: tercerPunto(c, r, ang) });
+  assert.equal(ultimo.repeticiones, 1); assert.equal(sesion.historial()[0].resultado, 'Correcta');
+});

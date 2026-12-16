@@ -10,10 +10,11 @@
 import { convertirAPixeles, dibujarConexion, dibujarLandmark, esLandmarkValido } from '../mediapipe/dibujo';
 import type { PuntoPose } from '../mediapipe/dibujo';
 import type { Lado } from '../ejercicios/landmarks';
-import { LANDMARKS_FLEXIONES } from '../ejercicios/landmarks';
+import { LANDMARKS_FLEXIONES, LANDMARKS_ZANCADA } from '../ejercicios/landmarks';
 import type { EjercicioId } from '../ejercicios/tipos';
 import type { PuntoAnalisis, RegistroIntento } from '../ejercicios/registro';
 import { analizarFlexiones, calcularResumenSesionFlexiones, crearEstadoFlexiones, interrumpirFlexiones } from '../ejercicios/flexiones';
+import { analizarZancada, calcularResumenSesionZancada, crearEstadoZancada, interrumpirZancada } from '../ejercicios/zancada';
 
 // Puntos ya convertidos a píxeles, por nombre. null = el punto no es válido en este fotograma.
 export type PuntosPixel = Record<string, PuntoAnalisis | null>;
@@ -111,9 +112,56 @@ const ADAPTADOR_FLEXIONES: AdaptadorEjercicio = {
   },
 };
 
+// ==================================================
+// ZANCADA (vista lateral, pierna delantera)
+// ==================================================
+const ADAPTADOR_ZANCADA: AdaptadorEjercicio = {
+  id: 'zancada', nombre: 'zancada',
+  puntos: lado => LANDMARKS_ZANCADA[lado],
+  obligatorios: ['cadera', 'rodilla', 'tobillo'],
+  conexiones: [['hombro', 'cadera'], ['cadera', 'rodilla'], ['rodilla', 'tobillo']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de la zancada.',
+  instrucciones: [
+    'Coloca la cámara de lado, a la altura de la cadera, a unos 2-3 metros.',
+    'El lado elegido es el de la pierna delantera: ponla hacia la cámara.',
+    'Mantén visibles hombro, cadera, rodilla y tobillo de esa pierna durante todo el movimiento.',
+    'Empieza de pie, con la pierna delantera extendida.',
+  ],
+  valorDetalle: lado => `Pierna delantera: ${lado}`,
+  mensajeCuentaAtras: 'Ponte de pie en posición de zancada. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado con la pierna delantera hacia la cámara',
+  mensajePerdida: 'Seguimiento perdido. Muestra la pierna delantera y ponte de pie.',
+  crearSesion() {
+    const estado = crearEstadoZancada();
+    return {
+      analizar(p) {
+        const r = analizarZancada(estado, p.hombro ?? null, obligatorio(p, 'cadera'), obligatorio(p, 'rodilla'), obligatorio(p, 'tobillo'));
+        return { repeticiones: r.repeticiones, fase: r.fase,
+          metricas: [{ etiqueta: 'Fase', valor: r.fase }, { etiqueta: 'Rodilla delantera', valor: grados(r.anguloRodilla) },
+            { etiqueta: 'Inclinación del tronco', valor: grados(r.inclinacionTronco) }],
+          feedbackMovimiento: r.feedbackMovimiento, avisos: [{ etiqueta: 'Tronco', texto: r.feedbackTronco }],
+          intentoFinalizado: r.intentoFinalizado, destacar: r.cambioFase || r.intentoFinalizado };
+      },
+      interrumpir: () => interrumpirZancada(estado),
+      historial: () => estado.historial.map(r => ({ numero: r.numero, resultado: r.resultado, registro: r,
+        detalles: [`Ángulo mínimo de la rodilla: ${grados(r.anguloMinimo)}`,
+          `Inclinación máxima del tronco: ${grados(r.inclinacionTroncoMaxima)}`] })),
+      resumen() {
+        const s = calcularResumenSesionZancada(estado.historial);
+        return { total: s.total, correctas: s.correctas, porcentajeCorrectas: s.porcentajeCorrectas,
+          errorMasFrecuente: s.errorMasFrecuente,
+          metricas: [{ etiqueta: 'Profundidad insuficiente', valor: s.profundidadInsuficiente },
+            { etiqueta: 'Inclinación del tronco', valor: s.inclinacionTronco },
+            { etiqueta: 'Recorridos completos', valor: s.completas }, { etiqueta: 'No evaluadas', valor: s.noEvaluadas }] };
+      },
+    };
+  },
+};
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
+  zancada: ADAPTADOR_ZANCADA,
 };
 
 // ==================================================

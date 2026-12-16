@@ -119,6 +119,12 @@ function obtenerIconoEjercicio(
 
   }
 
+  if (ejercicio === "zancada") {
+
+    return "⤓";
+
+  }
+
   return "↑";
 
 }
@@ -146,6 +152,12 @@ function obtenerDescripcionEjercicio(
   if (ejercicio === "flexiones") {
 
     return "Bajada y alineación de la cadera";
+
+  }
+
+  if (ejercicio === "zancada") {
+
+    return "Profundidad y tronco vertical";
 
   }
 
@@ -353,7 +365,12 @@ function App() {
     // Ejercicios nuevos de vista lateral: se sigue el lado que mira a la cámara.
     ejercicioSeleccionado ===
 
-      "flexiones";
+      "flexiones" ||
+
+    // Zancada: el lado es el de la pierna delantera.
+    ejercicioSeleccionado ===
+
+      "zancada";
 
   // ==================================================
 

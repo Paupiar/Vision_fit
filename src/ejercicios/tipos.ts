@@ -27,7 +27,8 @@ export type EjercicioId =
   "sentadilla" |
   "press-hombro" |
   // Ejercicios nuevos (umbrales provisionales, a calibrar).
-  "flexiones";
+  "flexiones" |
+  "zancada";
 
 
 // --------------------------------------------------
@@ -120,6 +121,23 @@ export const EJERCICIOS:
 
       nombre:
         "Flexiones",
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // ZANCADA
+    // ------------------------------------------------
+
+    // Vista lateral, con la pierna delantera hacia la cámara.
+    {
+      id:
+        "zancada",
+
+      nombre:
+        "Zancada",
 
       disponible:
         true
