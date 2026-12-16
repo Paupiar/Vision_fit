@@ -135,3 +135,20 @@ export const LANDMARKS_PRESS_HOMBRO = {
     muneca: 16
   }
 };
+
+// ==================================================
+// FLEXIONES (vista lateral)
+// ==================================================
+//
+// Se analiza el lado que mira a la cámara:
+// hombro, codo y muñeca para el ángulo del codo,
+// cadera y tobillo para la alineación del cuerpo.
+//
+// IZQUIERDO: 11 hombro, 13 codo, 15 muñeca, 23 cadera, 27 tobillo
+// DERECHO:   12 hombro, 14 codo, 16 muñeca, 24 cadera, 28 tobillo
+// ==================================================
+
+export const LANDMARKS_FLEXIONES = {
+  izquierdo: { hombro: 11, codo: 13, muneca: 15, cadera: 23, tobillo: 27 },
+  derecho: { hombro: 12, codo: 14, muneca: 16, cadera: 24, tobillo: 28 }
+};

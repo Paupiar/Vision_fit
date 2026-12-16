@@ -25,7 +25,9 @@
 export type EjercicioId =
   "curl" |
   "sentadilla" |
-  "press-hombro";
+  "press-hombro" |
+  // Ejercicios nuevos (umbrales provisionales, a calibrar).
+  "flexiones";
 
 
 // --------------------------------------------------
@@ -101,6 +103,23 @@ export const EJERCICIOS:
 
       nombre:
         "Press de hombro",
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // FLEXIONES
+    // ------------------------------------------------
+
+    // Vista lateral, con el lado elegido mirando a la cámara.
+    {
+      id:
+        "flexiones",
+
+      nombre:
+        "Flexiones",
 
       disponible:
         true

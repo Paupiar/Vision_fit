@@ -1,0 +1,142 @@
+// ADAPTADORES DE LOS EJERCICIOS NUEVOS (flexiones, zancada, elevaciones laterales y sentadilla frontal).
+// Cada adaptador une un analizador de src/ejercicios/ con las pantallas genéricas de cámara y vídeo
+// (EjercicioNuevoCameraPreview y EjercicioNuevoVideoPreview). Dice:
+// - qué puntos de MediaPipe necesita y cuáles son obligatorios (si se pierde uno, se interrumpe el intento);
+// - qué líneas del esqueleto dibujar;
+// - los textos de preparación;
+// - cómo traducir el resultado de cada fotograma, el historial y el resumen a datos que la interfaz sabe pintar.
+// Así el análisis sigue separado de la interfaz y no hace falta copiar 3.000 líneas de componente por ejercicio.
+// Curl, sentadilla lateral y press NO usan este archivo: conservan sus componentes originales.
+import { convertirAPixeles, dibujarConexion, dibujarLandmark, esLandmarkValido } from '../mediapipe/dibujo';
+import type { PuntoPose } from '../mediapipe/dibujo';
+import type { Lado } from '../ejercicios/landmarks';
+import { LANDMARKS_FLEXIONES } from '../ejercicios/landmarks';
+import type { EjercicioId } from '../ejercicios/tipos';
+import type { PuntoAnalisis, RegistroIntento } from '../ejercicios/registro';
+import { analizarFlexiones, calcularResumenSesionFlexiones, crearEstadoFlexiones, interrumpirFlexiones } from '../ejercicios/flexiones';
+
+// Puntos ya convertidos a píxeles, por nombre. null = el punto no es válido en este fotograma.
+export type PuntosPixel = Record<string, PuntoAnalisis | null>;
+// Una cifra que se muestra en pantalla (etiqueta + valor).
+export interface MetricaVisible { etiqueta: string; valor: string | number }
+// Un aviso técnico en directo (por ejemplo, "Cadera" -> "Cuerpo alineado").
+export interface AvisoVisible { etiqueta: string; texto: string }
+// Lo que la interfaz necesita de UN fotograma analizado.
+export interface FrameVisible {
+  repeticiones: number; fase: string; metricas: MetricaVisible[]; feedbackMovimiento: string;
+  avisos: AvisoVisible[]; intentoFinalizado: boolean; destacar: boolean;
+}
+// Un intento del historial: número, resultado, registro común (para DetalleIntento) y líneas con sus medidas.
+export interface IntentoVisible { numero: number; resultado: string; registro: RegistroIntento; detalles: string[] }
+// Resumen de la serie con el formato de ResultadoSesion.
+export interface ResumenVisible {
+  total: number; correctas: number; porcentajeCorrectas: number; metricas: MetricaVisible[]; errorMasFrecuente: string;
+}
+// Una sesión de análisis: guarda el estado del ejercicio y expone lo que la interfaz usa.
+export interface SesionEjercicio {
+  analizar(puntos: PuntosPixel): FrameVisible;
+  interrumpir(): void;
+  historial(): IntentoVisible[];
+  resumen(): ResumenVisible;
+}
+// Descripción completa de un ejercicio nuevo para las pantallas genéricas.
+export interface AdaptadorEjercicio {
+  id: EjercicioId;
+  nombre: string;                       // para mensajes de consola y error ("flexiones")
+  puntos(lado: Lado): Record<string, number>;
+  obligatorios: string[];               // si falta alguno, se interrumpe el intento
+  conexiones: [string, string][];       // líneas del esqueleto que se dibujan
+  introduccion: string; instrucciones: string[]; valorDetalle(lado: Lado): string;
+  mensajeCuentaAtras: string; mensajeInicial: string; mensajePerdida: string;
+  crearSesion(): SesionEjercicio;
+}
+
+// Redondea un ángulo para mostrarlo; si no se puede medir, muestra un guion.
+function grados(valor: number | null | undefined): string {
+  return valor === null || valor === undefined || !Number.isFinite(valor) ? '—' : `${Math.round(valor)}°`;
+}
+// Comprueba que los obligatorios existen (la pantalla ya lo garantiza; aquí solo se estrecha el tipo).
+function obligatorio(p: PuntosPixel, nombre: string): PuntoAnalisis {
+  const punto = p[nombre];
+  if (!punto) throw new Error(`Falta el punto obligatorio ${nombre}`);
+  return punto;
+}
+
+// ==================================================
+// FLEXIONES (vista lateral)
+// ==================================================
+const ADAPTADOR_FLEXIONES: AdaptadorEjercicio = {
+  id: 'flexiones', nombre: 'flexiones',
+  puntos: lado => LANDMARKS_FLEXIONES[lado],
+  obligatorios: ['hombro', 'codo', 'muneca'],
+  conexiones: [['hombro', 'codo'], ['codo', 'muneca'], ['hombro', 'cadera'], ['cadera', 'tobillo']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de las flexiones.',
+  instrucciones: [
+    'Coloca la cámara de lado, a la altura del suelo, a unos 2-3 metros.',
+    'El lado elegido debe mirar a la cámara: hombro, codo, muñeca, cadera y tobillo visibles.',
+    'Encuadra el cuerpo entero, de la cabeza a los pies.',
+    'Empieza en plancha con los brazos extendidos.',
+  ],
+  valorDetalle: lado => `Lado ${lado}`,
+  mensajeCuentaAtras: 'Ponte en plancha con los brazos extendidos. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra el cuerpo entero',
+  mensajePerdida: 'Seguimiento perdido. Muestra el brazo y vuelve arriba en plancha.',
+  crearSesion() {
+    const estado = crearEstadoFlexiones();
+    return {
+      analizar(p) {
+        const r = analizarFlexiones(estado, obligatorio(p, 'hombro'), obligatorio(p, 'codo'), obligatorio(p, 'muneca'),
+          p.cadera ?? null, p.tobillo ?? null);
+        return { repeticiones: r.repeticiones, fase: r.fase,
+          metricas: [{ etiqueta: 'Fase', valor: r.fase }, { etiqueta: 'Ángulo del codo', valor: grados(r.anguloCodo) },
+            { etiqueta: 'Hombro-cadera-tobillo', valor: grados(r.anguloCadera) }],
+          feedbackMovimiento: r.feedbackMovimiento,
+          avisos: [{ etiqueta: 'Cadera', texto: r.feedbackCadera }],
+          intentoFinalizado: r.intentoFinalizado, destacar: r.cambioFase || r.intentoFinalizado };
+      },
+      interrumpir: () => interrumpirFlexiones(estado),
+      historial: () => estado.historial.map(r => ({ numero: r.numero, resultado: r.resultado, registro: r,
+        detalles: [`Ángulo mínimo del codo: ${grados(r.anguloMinimo)}`,
+          `Desviación máxima de la cadera: ${grados(r.desviacionCaderaMaxima)}`
+            + (r.direccionCadera ? ` (${r.direccionCadera})` : '')] })),
+      resumen() {
+        const s = calcularResumenSesionFlexiones(estado.historial);
+        return { total: s.total, correctas: s.correctas, porcentajeCorrectas: s.porcentajeCorrectas,
+          errorMasFrecuente: s.errorMasFrecuente,
+          metricas: [{ etiqueta: 'Cadera caída o levantada', valor: s.caderaIncorrecta },
+            { etiqueta: 'Bajada insuficiente', valor: s.bajadaInsuficiente },
+            { etiqueta: 'Recorridos completos', valor: s.completas }, { etiqueta: 'No evaluadas', valor: s.noEvaluadas }] };
+      },
+    };
+  },
+};
+
+// Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
+export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
+  flexiones: ADAPTADOR_FLEXIONES,
+};
+
+// ==================================================
+// PUNTOS Y ESQUELETO (comunes a cámara y vídeo)
+// ==================================================
+// Lee de los 33 puntos de MediaPipe los que necesita el ejercicio, comprueba su visibilidad (>= 0,7, dentro de
+// la imagen) y los pasa a píxeles del canvas. Los no válidos quedan en null; faltaObligatorio indica si se ha
+// perdido alguno imprescindible (entonces hay que interrumpir el intento).
+export function extraerPuntos(landmarks: PuntoPose[] | undefined, adaptador: AdaptadorEjercicio, lado: Lado,
+  canvas: HTMLCanvasElement): { puntos: PuntosPixel; faltaObligatorio: boolean } {
+  const puntos: PuntosPixel = {};
+  for (const [nombre, indice] of Object.entries(adaptador.puntos(lado))) {
+    const punto = landmarks?.[indice];
+    puntos[nombre] = punto && esLandmarkValido(punto) ? convertirAPixeles(punto, canvas) : null;
+  }
+  return { puntos, faltaObligatorio: adaptador.obligatorios.some(nombre => puntos[nombre] === null) };
+}
+// Dibuja las líneas y los puntos del ejercicio que estén disponibles (en verde si hay que destacar).
+export function dibujarEsqueleto(contexto: CanvasRenderingContext2D, adaptador: AdaptadorEjercicio,
+  puntos: PuntosPixel, verde: boolean) {
+  for (const [a, b] of adaptador.conexiones) {
+    const inicio = puntos[a], fin = puntos[b];
+    if (inicio && fin) dibujarConexion(contexto, inicio, fin, verde);
+  }
+  for (const punto of Object.values(puntos)) if (punto) dibujarLandmark(contexto, punto, verde);
+}

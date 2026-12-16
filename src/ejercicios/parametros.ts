@@ -29,3 +29,22 @@ export const PARAMETROS_PRESS = {
   abajo: 60, arriba: 140, extensionMinima: 140, excursionMinima: 25, framesMovimientoMinimos: 3,
   diferenciaMaxima: 15, porcentajeDescompensado: 20,
 };
+// --------------------------------------------------
+// EJERCICIOS NUEVOS: TODOS LOS UMBRALES SON PROVISIONALES ("a calibrar").
+// Son valores iniciales razonados, todavía sin medir en grabaciones reales; hay que calibrarlos con unos vídeos
+// y evaluarlos con otros distintos antes de darlos por buenos.
+// --------------------------------------------------
+// FLEXIONES (vista lateral, ángulo del codo hombro-codo-muñeca, en grados). A calibrar:
+// - arriba 155: brazos extendidos -> "preparado" y cierre del intento al volver
+// - inicio 140: por debajo empieza el intento (histéresis con arriba)
+// - abajo 90: bajada suficiente -> la repetición contará al volver arriba
+// - excursionMinima 30 y framesMovimientoMinimos 3: un intento sin bajada suficiente solo se registra si se
+//   movió al menos 30º durante 3 fotogramas (si no, se descarta como ruido)
+// - inclinacionMaximaPlancha 45: la línea hombro-cadera debe estar a <= 45º de la horizontal para estar "en plancha"
+//   (evita contar flexiones de codo hechas de pie)
+// - desviacionMaximaCadera 20: la cadera es incorrecta si el ángulo hombro-cadera-tobillo se aleja más de 20º de 180º
+// - framesErrorConsecutivos 3: el aviso de cadera salta si se supera el límite 3 fotogramas seguidos
+export const PARAMETROS_FLEXIONES = {
+  arriba: 155, inicio: 140, abajo: 90, excursionMinima: 30, framesMovimientoMinimos: 3,
+  inclinacionMaximaPlancha: 45, desviacionMaximaCadera: 20, framesErrorConsecutivos: 3,
+};

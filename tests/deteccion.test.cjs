@@ -225,3 +225,111 @@ test('sentadilla: feedback del fallo permanece legible hasta el siguiente intent
   assert.equal(frameSquat(e,170).feedbackMovimiento,'Profundidad insuficiente');
   frameSquat(e,135); assert.equal(frameSquat(e,95).feedbackMovimiento,'Profundidad alcanzada');
 });
+
+// ==================================================
+// FLEXIONES (vista lateral)
+// ==================================================
+// Cuerpo sintético en plancha: hombro en (0,0), cadera 100 px a la izquierda y tobillo colocado para que el
+// ángulo hombro-cadera-tobillo sea `cadera` (180 = recto, 210 = cadera caída, 150 = cadera levantada).
+// `dePie` pone la cadera debajo del hombro (cuerpo vertical) para comprobar que no cuenta sin plancha.
+// Carga perezosa: el módulo se lee dentro de cada test. Con --test-isolation=none, un require que falla al cargar
+// el archivo hace que Node descarte en silencio los tests siguientes; así, si falta el módulo, los tests fallan de verdad.
+const cargarPerezoso = ruta => new Proxy({}, { get: (_, clave) => require(ruta)[clave] });
+const flex = cargarPerezoso('../.test-build/ejercicios/flexiones.js');
+function frameFlex(e, a, { cadera = 180, tobillo = true, dePie = false, visCodo = 1 } = {}) {
+  const h = punto(0, 0), c = punto(10, 50, visCodo);
+  const m = tercerPunto(h, c, a);
+  const hip = dePie ? punto(0, 100) : punto(-100, 0);
+  const tob = tobillo ? tercerPunto(h, hip, cadera) : null;
+  return flex.analizarFlexiones(e, h, c, m, hip, tob);
+}
+function cicloFlex(e, angles = [170, 135, 110, 85, 110, 135, 170], opts) {
+  return angles.map(a => frameFlex(e, a, opts)).at(-1);
+}
+test('flexiones: repetición completa cuenta al volver arriba y es correcta', () => {
+  const e = flex.crearEstadoFlexiones(); const r = cicloFlex(e);
+  for (let i = 0; i < 10; i++) frameFlex(e, 170);
+  assert.equal(r.repeticionSumada, true); assert.equal(e.repeticiones, 1); assert.equal(e.historial.length, 1);
+  assert.equal(e.historial[0].resultado, 'Correcta'); assert.equal(e.historial[0].evaluacionCompleta, true);
+  assert.equal(flex.calcularResumenSesionFlexiones(e.historial).correctas, 1);
+});
+test('flexiones: bajada insuficiente se registra sin sumar y no contamina la siguiente', () => {
+  const e = flex.crearEstadoFlexiones(); cicloFlex(e, [170, 135, 115, 105, 115, 135, 170]); cicloFlex(e);
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial.length, 2);
+  assert.deepEqual(e.historial.map(r => r.errorBajada), [true, false]);
+  assert.equal(e.historial[0].numeroRepeticion, null); assert.equal(e.historial[0].recorridoCompleto, false);
+  assert.match(e.historial[0].resultado, /Bajada insuficiente/);
+  const s = flex.calcularResumenSesionFlexiones(e.historial);
+  assert.equal(s.bajadaInsuficiente, 1); assert.equal(s.correctas, 1); assert.equal(s.incompletas, 1);
+});
+test('flexiones: ruido pequeño, un pico de un fotograma y posición inicial baja no crean registros', () => {
+  const e = flex.crearEstadoFlexiones();
+  cicloFlex(e, [85, 110, 85]); cicloFlex(e, [170, 150, 145, 150, 170]); cicloFlex(e, [170, 130, 170]);
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+});
+test('flexiones: sin posición de plancha (de pie) no cuenta', () => {
+  const e = flex.crearEstadoFlexiones(); cicloFlex(e, undefined, { dePie: true });
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+});
+for (const [nombre, cadera, direccion] of [['caída', 210, 'caída'], ['levantada', 150, 'levantada']]) {
+  test(`flexiones: cadera ${nombre} activa el aviso con su dirección y no pasa al siguiente intento`, () => {
+    const e = flex.crearEstadoFlexiones(); frameFlex(e, 170);
+    for (const a of [135, 110, 85, 110, 135]) frameFlex(e, a, { cadera });
+    frameFlex(e, 170); cicloFlex(e);
+    assert.equal(e.historial[0].errorCadera, true); assert.equal(e.historial[0].direccionCadera, direccion);
+    assert.match(e.historial[0].resultado, /Cadera caída o levantada/);
+    assert.equal(e.historial[1].errorCadera, false); assert.equal(e.historial[1].resultado, 'Correcta');
+  });
+}
+test('flexiones: cadera dentro del margen o un pico de 2 fotogramas no activan el aviso', () => {
+  const e = flex.crearEstadoFlexiones(); cicloFlex(e, undefined, { cadera: 190 });
+  frameFlex(e, 170); frameFlex(e, 135, { cadera: 205 }); frameFlex(e, 110, { cadera: 205 });
+  for (const a of [85, 110, 135, 170]) frameFlex(e, a);
+  assert.deepEqual(e.historial.map(r => r.errorCadera), [false, false]);
+});
+test('flexiones: tobillo perdido deja la cadera no evaluada (ni error ni correcta)', () => {
+  const e = flex.crearEstadoFlexiones(); frameFlex(e, 170); frameFlex(e, 135); frameFlex(e, 110, { tobillo: false });
+  for (const a of [85, 110, 135, 170]) frameFlex(e, a);
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].errorCadera, false);
+  assert.equal(e.historial[0].evaluacionCompleta, false); assert.ok(e.historial[0].noEvaluados.length > 0);
+  const s = flex.calcularResumenSesionFlexiones(e.historial); assert.equal(s.correctas, 0); assert.equal(s.noEvaluadas, 1);
+});
+test('flexiones: codo con visibilidad < 0,7 interrumpe y obliga a volver arriba', () => {
+  const e = flex.crearEstadoFlexiones(); frameFlex(e, 170); frameFlex(e, 135);
+  const r = frameFlex(e, 110, { visCodo: 0.5 }); assert.equal(Number.isFinite(r.anguloCodo), false);
+  frameFlex(e, 85); frameFlex(e, 170);
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+  cicloFlex(e); assert.equal(e.repeticiones, 1);
+});
+
+// ==================================================
+// ADAPTADORES DE LOS EJERCICIOS NUEVOS (puente entre MediaPipe y el analizador)
+// ==================================================
+// Lienzo falso de 1000x1000 px y 33 landmarks normalizados (0-1) con visibilidad 1 salvo los indicados.
+const adaptadores = cargarPerezoso('../.test-build/components/adaptadoresEjercicios.js');
+const lienzo = { width: 1000, height: 1000 };
+function landmarksDesde(puntosPorIndice) {
+  const lista = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0.1 }));
+  for (const [indice, p] of Object.entries(puntosPorIndice)) lista[indice] = p;
+  return lista;
+}
+test('adaptador flexiones: elige los índices del lado y marca la pérdida de un punto obligatorio', () => {
+  const a = adaptadores.ADAPTADORES.flexiones;
+  const visibles = { 11: punto(.5, .5), 13: punto(.51, .55), 15: punto(.5, .6), 23: punto(.4, .5), 27: punto(.3, .5) };
+  const izquierdo = adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'izquierdo', lienzo);
+  assert.equal(izquierdo.faltaObligatorio, false); assert.equal(izquierdo.puntos.hombro.x, 500);
+  // Con el lado derecho (12, 14, 16...) esos puntos tienen visibilidad 0,1 -> faltan los obligatorios.
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'derecho', lienzo).faltaObligatorio, true);
+  // Un tobillo poco visible no es obligatorio: queda en null y no interrumpe.
+  const sinTobillo = adaptadores.extraerPuntos(landmarksDesde({ ...visibles, 27: punto(.3, .5, .5) }), a, 'izquierdo', lienzo);
+  assert.equal(sinTobillo.faltaObligatorio, false); assert.equal(sinTobillo.puntos.tobillo, null);
+});
+test('adaptador flexiones: una sesión completa llega al historial y al resumen de la interfaz', () => {
+  const sesion = adaptadores.ADAPTADORES.flexiones.crearSesion();
+  const h = punto(0, 0), c = punto(10, 50), hip = punto(-100, 0), tob = punto(-200, 0);
+  let ultimo;
+  for (const a of [170, 135, 110, 85, 110, 135, 170]) ultimo = sesion.analizar({ hombro: h, codo: c, muneca: tercerPunto(h, c, a), cadera: hip, tobillo: tob });
+  assert.equal(ultimo.intentoFinalizado, true); assert.equal(ultimo.repeticiones, 1);
+  assert.equal(sesion.historial()[0].resultado, 'Correcta'); assert.equal(sesion.resumen().correctas, 1);
+  assert.ok(sesion.resumen().metricas.some(m => m.etiqueta === 'Cadera caída o levantada'));
+});

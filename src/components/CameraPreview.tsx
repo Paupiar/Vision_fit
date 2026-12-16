@@ -1,4 +1,7 @@
 import DetalleIntento from './DetalleIntento';
+// Ejercicios nuevos: pantalla genérica + adaptador por ejercicio.
+import EjercicioNuevoCameraPreview from './EjercicioNuevoCameraPreview';
+import { ADAPTADORES } from './adaptadoresEjercicios';
 import { interrumpirCurl } from '../ejercicios/curl';
 import { interrumpirSentadilla } from '../ejercicios/sentadilla';
 import { interrumpirPress } from '../ejercicios/pressHombro';
@@ -3799,6 +3802,24 @@ function CameraPreview(
   const lado =
     props.lado ??
     "derecho";
+
+  // ------------------------------------------------
+  // EJERCICIOS NUEVOS (flexiones, zancada, elevaciones, sentadilla frontal)
+  // ------------------------------------------------
+  // Si el ejercicio tiene adaptador, se usa la pantalla genérica.
+  // Curl, sentadilla y press no tienen adaptador y siguen por su camino de siempre.
+  const adaptador =
+    ADAPTADORES[props.ejercicio];
+
+  if (adaptador) {
+    return (
+      <EjercicioNuevoCameraPreview
+        adaptador={adaptador}
+        lado={lado}
+        reinicioId={props.reinicioId}
+      />
+    );
+  }
 
 
   // ------------------------------------------------

@@ -1,4 +1,7 @@
 import DetalleIntento from './DetalleIntento';
+// Ejercicios nuevos: pantalla genérica + adaptador por ejercicio.
+import EjercicioNuevoVideoPreview from './EjercicioNuevoVideoPreview';
+import { ADAPTADORES } from './adaptadoresEjercicios';
 import { interrumpirCurl } from '../ejercicios/curl';
 import { interrumpirSentadilla } from '../ejercicios/sentadilla';
 import { interrumpirPress } from '../ejercicios/pressHombro';
@@ -5209,6 +5212,27 @@ function VideoPreview(
   const lado =
     props.lado ??
     "derecho";
+
+  // ------------------------------------------------
+  // EJERCICIOS NUEVOS (flexiones, zancada, elevaciones, sentadilla frontal)
+  // ------------------------------------------------
+  // Si el ejercicio tiene adaptador, se usa la pantalla genérica.
+  // Curl, sentadilla y press siguen por su camino de siempre.
+  const adaptador =
+    ADAPTADORES[props.ejercicio];
+
+  if (adaptador) {
+    return (
+      <EjercicioNuevoVideoPreview
+        adaptador={adaptador}
+        lado={lado}
+        urlVideo={props.urlVideo}
+        nombreVideo={props.nombreVideo}
+        visible={props.visible}
+        mostrarMetricasRendimiento={props.mostrarMetricasRendimiento}
+      />
+    );
+  }
 
 
   // ------------------------------------------------

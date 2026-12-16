@@ -111,6 +111,14 @@ function obtenerIconoEjercicio(
 
   }
 
+  // Ejercicios nuevos.
+
+  if (ejercicio === "flexiones") {
+
+    return "⇣";
+
+  }
+
   return "↑";
 
 }
@@ -130,6 +138,14 @@ function obtenerDescripcionEjercicio(
   if (ejercicio === "sentadilla") {
 
     return "Profundidad y alineación";
+
+  }
+
+  // Ejercicios nuevos (umbrales provisionales, a calibrar).
+
+  if (ejercicio === "flexiones") {
+
+    return "Bajada y alineación de la cadera";
 
   }
 
@@ -332,7 +348,12 @@ function App() {
 
     ejercicioSeleccionado ===
 
-      "sentadilla";
+      "sentadilla" ||
+
+    // Ejercicios nuevos de vista lateral: se sigue el lado que mira a la cámara.
+    ejercicioSeleccionado ===
+
+      "flexiones";
 
   // ==================================================
 
