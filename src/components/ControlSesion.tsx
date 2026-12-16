@@ -53,6 +53,7 @@ interface ControlSesionProps {
 }
 
 
+// Componente: según estadoSesion muestra la preparación, la cuenta atrás, el análisis (props.children) o la sesión finalizada.
 function ControlSesion(
   props: ControlSesionProps
 ) {

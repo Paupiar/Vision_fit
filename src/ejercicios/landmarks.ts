@@ -95,6 +95,7 @@ export const LANDMARKS_SENTADILLA = {
     cadera: 23,
     rodilla: 25,
     tobillo: 27,
+    // Talón (29/30) y punta del pie (31/32): se usan para detectar si se levanta el talón.
     talon: 29,
     puntaPie: 31
   },

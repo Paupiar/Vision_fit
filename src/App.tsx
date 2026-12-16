@@ -92,6 +92,7 @@ const MOSTRAR_BOTON_METRICAS_RENDIMIENTO =
 
   false;
 
+// Icono y descripción corta de cada ejercicio para las tarjetas de la pantalla de inicio.
 function obtenerIconoEjercicio(
 
   ejercicio: EjercicioId
@@ -136,6 +137,8 @@ function obtenerDescripcionEjercicio(
 
 }
 
+// PANTALLA PRINCIPAL. Guarda lo que elige el usuario (ejercicio, lado y fuente: cámara o vídeo)
+// y monta CameraPreview o VideoPreview con esas opciones. No analiza nada: solo coordina.
 function App() {
 
   // Tutorial que está abierto. Ambos usan el mismo vídeo de prueba por ahora.
@@ -278,6 +281,7 @@ function App() {
 
     );
 
+  // URL temporal (blob) del vídeo elegido: el archivo no se sube a ningún sitio, se lee en el navegador.
   const urlVideoRef =
 
     useRef<string | null>(

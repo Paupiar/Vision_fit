@@ -19,6 +19,7 @@
 // ERROR DE CÁMARA
 // ==================================================
 
+// Traduce el error técnico de getUserMedia (pedir la cámara) a un mensaje claro para el usuario.
 export function obtenerMensajeErrorCamara(
   error: unknown
 ): string {
@@ -109,6 +110,7 @@ export function obtenerMensajeErrorCamara(
 // ERROR DE MEDIAPIPE
 // ==================================================
 
+// Si falla la carga de MediaPipe: el detalle va a la consola y el usuario ve un mensaje sencillo.
 export function obtenerMensajeErrorMediaPipe(
   error: unknown
 ): string {

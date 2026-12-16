@@ -1,3 +1,4 @@
+// VERSIÓN ANTERIOR DE pose.ts (no se importa en ningún sitio; la app usa pose.ts). Mismo detector con más explicaciones.
 // Importamos las herramientas necesarias de MediaPipe.
 //
 // FilesetResolver:

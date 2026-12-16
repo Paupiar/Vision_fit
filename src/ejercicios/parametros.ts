@@ -1,14 +1,30 @@
-// Umbrales de detección pendientes de calibración con grabaciones reales.
+// PARÁMETROS DE TODA LA APP: todos los umbrales están aquí, en un solo sitio.
+// Se ajustaron con mis grabaciones de prueba; cambiar un número aquí cambia el análisis sin tocar la lógica.
+// CALIDAD: un punto de MediaPipe solo se usa si su visibilidad es >= 0,7 (filtro propio, más exigente que el 0,5 de MediaPipe).
+// segmentoMinimo evita dividir entre cero si dos puntos coinciden.
 export const CALIDAD = { visibilidadMinima: 0.7, segmentoMinimo: 1e-6 };
+// CURL (ángulo del codo hombro-codo-muñeca, en grados):
+// - extension 160: brazo estirado -> "preparado" (y cierre del intento al volver)
+// - inicio 140: por debajo empieza el intento (activo)
+// - flexion 50: flexión completa -> suma una repetición
+// - excursionMinima 35 y framesMovimientoMinimos 3: un intento parcial solo cuenta si se ha movido al menos 35º durante 3 fotogramas
+// - framesErrorConsecutivos 3: un aviso salta si se supera el límite 3 fotogramas seguidos
+// - desplazamientos máximos (codo y tronco), normalizados por la longitud del segmento; en vídeo son algo más tolerantes
 export const PARAMETROS_CURL = {
   extension: 160, flexion: 50, inicio: 140, excursionMinima: 35, framesErrorConsecutivos: 3, framesMovimientoMinimos: 3,
   camara: { desplazamientoMaximoCodo: 0.25, desplazamientoMaximoHombro: 0.13 },
   video: { desplazamientoMaximoCodo: 0.30, desplazamientoMaximoHombro: 0.16 },
 };
+// SENTADILLA (ángulo de la rodilla cadera-rodilla-tobillo): 160 de pie, 140 empieza, 100 profundidad suficiente.
+// inclinacionMaxima 50: grados máximos del tronco respecto a la vertical.
+// pie: el talón se da por levantado si el ángulo del pie (talón-punta) cambia >= 12º respecto al de pie, 3 fotogramas seguidos;
+// el pie solo se evalúa si se ve más largo que el 18 % de la tibia (si no, está demasiado escorzado).
 export const PARAMETROS_SENTADILLA = {
   arriba: 160, inicio: 140, abajo: 100, inclinacionMaxima: 50,
   pie: { elevacionMinima: 12, framesConsecutivos: 3, longitudMinimaRespectoTibia: 0.18 },
 };
+// PRESS DE HOMBRO (vista frontal, los dos codos): 60 abajo, 140 arriba, extensión mínima 140, intento parcial con 25º de recorrido.
+// Simetría: diferencia > 15º entre brazos en >= 20 % de los fotogramas -> aviso de descompensación.
 export const PARAMETROS_PRESS = {
   abajo: 60, arriba: 140, extensionMinima: 140, excursionMinima: 25, framesMovimientoMinimos: 3,
   diferenciaMaxima: 15, porcentajeDescompensado: 20,

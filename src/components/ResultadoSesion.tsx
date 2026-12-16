@@ -104,6 +104,7 @@ function obtenerConsejoSesion(
 }
 
 
+// Componente: redondea el porcentaje, calcula valoración y consejo, y pinta el bloque de resultados (en directo o final).
 function ResultadoSesion(
   props: ResultadoSesionProps
 ) {

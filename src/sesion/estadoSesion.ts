@@ -17,6 +17,7 @@ export type EstadoSesion =
   | "finalizado";
 
 
+// Eventos que puede recibir la sesión (los envían los botones y la cuenta atrás).
 export type EventoSesion =
   | {
       type: "INICIAR_CUENTA_ATRAS";
@@ -32,6 +33,7 @@ export type EventoSesion =
     };
 
 
+// La sesión siempre empieza en "preparacion".
 export const ESTADO_SESION_INICIAL:
   EstadoSesion =
   "preparacion";

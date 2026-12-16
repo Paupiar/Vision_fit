@@ -144,6 +144,7 @@ interface MensajeErrorSistemaProps {
 }
 
 
+// Pantalla de error si no se puede abrir la cámara o cargar MediaPipe.
 function MensajeErrorSistema(
   props: MensajeErrorSistemaProps
 ) {
@@ -184,9 +185,13 @@ interface CurlCameraPreviewProps {
 }
 
 
+// CURL CON CÁMARA EN DIRECTO. Estructura: referencias (vídeo, canvas, detector, estado del curl),
+// estados de la interfaz (contador, ángulo, mensajes, historial), control de sesión (cuenta atrás),
+// bucle analizarFrame, y useCamaraPose para abrir la webcam y cargar MediaPipe.
 function CurlCameraPreview(
   props: CurlCameraPreviewProps
 ) {
+  // Índices de MediaPipe del lado elegido (izquierdo o derecho), definidos en landmarks.ts.
   const landmarksCurl =
     LANDMARKS_CURL[
       props.lado
@@ -543,6 +548,11 @@ function CurlCameraPreview(
   // ANALIZAR FRAME
   // ==================================================
 
+  // BUCLE DE ANÁLISIS DE UN FOTOGRAMA (se repite unas 30 veces por segundo):
+  // 1) espera a que haya vídeo, canvas y detector  2) ajusta el canvas al tamaño del vídeo
+  // 3) MediaPipe detecta los 33 puntos (detectForVideo)  4) se pasan a píxeles
+  // 5) si la sesión está "analizando", el analizador del ejercicio actualiza el estado  6) se dibuja el esqueleto
+  // 7) requestAnimationFrame programa el siguiente fotograma
   const analizarFrame =
     useCallback(
       function analizarFrameCallback(
@@ -575,6 +585,7 @@ function CurlCameraPreview(
       poseLandmarkerRef.current;
 
 
+    // Si el vídeo aún no tiene imagen (readyState < 2), se espera al siguiente fotograma.
     if (
       video.readyState <
       2
@@ -589,6 +600,7 @@ function CurlCameraPreview(
     }
 
 
+    // El canvas toma el tamaño real del vídeo para que los píxeles del dibujo coincidan con la imagen.
     if (
       canvas.width !==
         video.videoWidth ||
@@ -617,6 +629,7 @@ function CurlCameraPreview(
     }
 
 
+    // Se borra el dibujo del fotograma anterior.
     contexto.clearRect(
       0,
       0,
@@ -626,11 +639,13 @@ function CurlCameraPreview(
 
 
     try {
+      // MediaPipe: puntos del cuerpo en este fotograma. resultado.landmarks[0] son los 33 puntos de la persona (x, y de 0 a 1).
       const resultado =
         poseLandmarker.detectForVideo(
           video,
           timestamp
         );
+      // Si durante el análisis se pierde algún punto necesario, se interrumpe el intento en curso.
       const seguimiento = resultado.landmarks[0];
       if (estadoSesionRef.current === "analizando" && (!seguimiento || ![landmarksCurl.hombro, landmarksCurl.codo, landmarksCurl.muneca].every(indice => seguimiento[indice] && esLandmarkValido(seguimiento[indice])))) {
         interrumpirCurl(estadoCurlRef.current);
@@ -686,6 +701,7 @@ function CurlCameraPreview(
             munecaNormalizada
           )
         ) {
+          // Puntos válidos: se pasan de coordenadas normalizadas (0-1) a píxeles del canvas.
           const hombro =
             convertirAPixeles(
               hombroNormalizado,
@@ -733,6 +749,7 @@ function CurlCameraPreview(
             estadoSesionRef.current ===
             "analizando"
           ) {
+            // El analizador del ejercicio procesa este fotograma: ángulo, fase, conteo y avisos.
             const analisis =
               analizarFrameCurl(
                 estadoCurlRef.current,
@@ -743,6 +760,7 @@ function CurlCameraPreview(
               );
 
 
+            // Al cambiar de fase, el esqueleto se pone verde un momento.
             if (
               analisis.cambioFase
             ) {
@@ -755,6 +773,7 @@ function CurlCameraPreview(
           }
 
 
+          // Si se ha sumado una repetición, se actualiza el contador en pantalla.
           if (
             analisis.repeticionSumada
           ) {
@@ -765,6 +784,7 @@ function CurlCameraPreview(
           }
 
 
+          // Si se ha cerrado un intento, se añade al historial que se ve en pantalla.
           if (
             analisis.repeticionFinalizada !==
             null
@@ -787,6 +807,7 @@ function CurlCameraPreview(
           }
 
 
+          // La interfaz (ángulo, mensajes) se actualiza como mucho cada 100 ms para no recargar React en cada fotograma.
           if (
             timestamp -
               ultimaActualizacionUIRef
@@ -881,6 +902,7 @@ function CurlCameraPreview(
         }
       }
 
+    // Si MediaPipe falla en un fotograma, se registra en consola y el bucle continúa.
     } catch (error) {
       console.error(
         "Error analizando curl:",
@@ -904,6 +926,7 @@ function CurlCameraPreview(
 
 
 
+  // Arranca el bucle de análisis (cancela antes uno anterior si existía).
   const iniciarAnalisis =
     useCallback(
       function iniciarAnalisisCallback() {
@@ -936,6 +959,7 @@ function CurlCameraPreview(
 
 
 
+  // Cuando el <video> de la webcam ya tiene imagen, se arranca el análisis.
   function videoPreparado() {
     iniciarAnalisis();
   }
@@ -1345,9 +1369,11 @@ interface SentadillaCameraPreviewProps {
 }
 
 
+// SENTADILLA CON CÁMARA EN DIRECTO. Misma estructura que el curl, con rodilla, tronco y talón.
 function SentadillaCameraPreview(
   props: SentadillaCameraPreviewProps
 ) {
+  // Índices de MediaPipe del lado elegido (izquierdo o derecho), definidos en landmarks.ts.
   const landmarksSentadilla =
     LANDMARKS_SENTADILLA[
       props.lado
@@ -1702,6 +1728,11 @@ function SentadillaCameraPreview(
   // ANALIZAR FRAME
   // ==================================================
 
+  // BUCLE DE ANÁLISIS DE UN FOTOGRAMA (se repite unas 30 veces por segundo):
+  // 1) espera a que haya vídeo, canvas y detector  2) ajusta el canvas al tamaño del vídeo
+  // 3) MediaPipe detecta los 33 puntos (detectForVideo)  4) se pasan a píxeles
+  // 5) si la sesión está "analizando", el analizador del ejercicio actualiza el estado  6) se dibuja el esqueleto
+  // 7) requestAnimationFrame programa el siguiente fotograma
   const analizarFrame =
     useCallback(
       function analizarFrameCallback(
@@ -1730,6 +1761,7 @@ function SentadillaCameraPreview(
       canvasRef.current;
 
 
+    // Si el vídeo aún no tiene imagen (readyState < 2), se espera al siguiente fotograma.
     if (
       video.readyState <
       2
@@ -1744,6 +1776,7 @@ function SentadillaCameraPreview(
     }
 
 
+    // El canvas toma el tamaño real del vídeo para que los píxeles del dibujo coincidan con la imagen.
     if (
       canvas.width !==
         video.videoWidth ||
@@ -1772,6 +1805,7 @@ function SentadillaCameraPreview(
     }
 
 
+    // Se borra el dibujo del fotograma anterior.
     contexto.clearRect(
       0,
       0,
@@ -1786,6 +1820,7 @@ function SentadillaCameraPreview(
           video,
           timestamp
         );
+      // Si durante el análisis se pierde algún punto necesario, se interrumpe el intento en curso.
       const seguimiento = resultado.landmarks[0];
       if (estadoSesionRef.current === "analizando" && (!seguimiento || ![landmarksSentadilla.cadera, landmarksSentadilla.rodilla, landmarksSentadilla.tobillo].every(indice => seguimiento[indice] && esLandmarkValido(seguimiento[indice])))) {
         interrumpirSentadilla(estadoSentadillaRef.current);
@@ -1841,6 +1876,7 @@ function SentadillaCameraPreview(
             tobilloNormalizado
           )
         ) {
+          // Puntos válidos: se pasan de coordenadas normalizadas (0-1) a píxeles del canvas.
           const cadera =
             convertirAPixeles(
               caderaNormalizada,
@@ -1920,6 +1956,7 @@ function SentadillaCameraPreview(
                 .profundidadAlcanzada;
 
 
+            // El analizador del ejercicio procesa este fotograma: ángulo, fase, conteo y avisos.
             const analisis =
               analizarSentadilla(
                 estadoSentadillaRef.current,
@@ -1947,6 +1984,7 @@ function SentadillaCameraPreview(
             }
 
 
+            // Si se ha sumado una repetición, se actualiza el contador en pantalla.
             if (
               analisis.repeticionSumada
             ) {
@@ -2008,6 +2046,7 @@ function SentadillaCameraPreview(
             );
 
 
+            // Si se ha sumado una repetición, se actualiza el contador en pantalla.
             if (
               analisis.repeticionSumada
             ) {
@@ -2101,6 +2140,7 @@ function SentadillaCameraPreview(
 
 
 
+  // Arranca el bucle de análisis (cancela antes uno anterior si existía).
   const iniciarAnalisis =
     useCallback(
       function iniciarAnalisisCallback() {
@@ -2133,6 +2173,7 @@ function SentadillaCameraPreview(
 
 
 
+  // Cuando el <video> de la webcam ya tiene imagen, se arranca el análisis.
   function videoPreparado() {
     iniciarAnalisis();
   }
@@ -2574,6 +2615,7 @@ interface PressHombroCameraPreviewProps {
 }
 
 
+// PRESS DE HOMBRO CON CÁMARA EN DIRECTO (vista frontal). Misma estructura, con los dos brazos.
 function PressHombroCameraPreview(
   props:
     PressHombroCameraPreviewProps
@@ -2895,6 +2937,11 @@ function PressHombroCameraPreview(
   // ANALIZAR FRAME
   // ==================================================
 
+  // BUCLE DE ANÁLISIS DE UN FOTOGRAMA (se repite unas 30 veces por segundo):
+  // 1) espera a que haya vídeo, canvas y detector  2) ajusta el canvas al tamaño del vídeo
+  // 3) MediaPipe detecta los 33 puntos (detectForVideo)  4) se pasan a píxeles
+  // 5) si la sesión está "analizando", el analizador del ejercicio actualiza el estado  6) se dibuja el esqueleto
+  // 7) requestAnimationFrame programa el siguiente fotograma
   const analizarFrame =
     useCallback(
       function analizarFrameCallback(
@@ -2923,6 +2970,7 @@ function PressHombroCameraPreview(
       canvasRef.current;
 
 
+    // Si el vídeo aún no tiene imagen (readyState < 2), se espera al siguiente fotograma.
     if (
       video.readyState <
       2
@@ -2937,6 +2985,7 @@ function PressHombroCameraPreview(
     }
 
 
+    // El canvas toma el tamaño real del vídeo para que los píxeles del dibujo coincidan con la imagen.
     if (
       canvas.width !==
         video.videoWidth ||
@@ -2965,6 +3014,7 @@ function PressHombroCameraPreview(
     }
 
 
+    // Se borra el dibujo del fotograma anterior.
     contexto.clearRect(
       0,
       0,
@@ -2979,6 +3029,7 @@ function PressHombroCameraPreview(
           video,
           timestamp
         );
+      // Si durante el análisis se pierde algún punto necesario, se interrumpe el intento en curso.
       const seguimiento = resultado.landmarks[0];
       if (estadoSesionRef.current === "analizando" && (!seguimiento || ![11, 13, 15, 12, 14, 16].every(indice => seguimiento[indice] && esLandmarkValido(seguimiento[indice])))) {
         interrumpirPress(estadoPressRef.current);
@@ -3080,6 +3131,7 @@ function PressHombroCameraPreview(
             brazoIzquierdoValido &&
             brazoDerechoValido
           ) {
+            // Puntos válidos: se pasan de coordenadas normalizadas (0-1) a píxeles del canvas.
             const hombroIzquierdo =
               convertirAPixeles(
                 hombroIzquierdoNormalizado,
@@ -3101,6 +3153,7 @@ function PressHombroCameraPreview(
               );
 
 
+            // Puntos válidos: se pasan de coordenadas normalizadas (0-1) a píxeles del canvas.
             const hombroDerecho =
               convertirAPixeles(
                 hombroDerechoNormalizado,
@@ -3129,6 +3182,7 @@ function PressHombroCameraPreview(
               estadoSesionRef.current ===
               "analizando"
             ) {
+              // El analizador del ejercicio procesa este fotograma: ángulo, fase, conteo y avisos.
               const analisis =
                 analizarPressHombro(
                   estadoPressRef.current,
@@ -3199,6 +3253,7 @@ function PressHombroCameraPreview(
               );
 
 
+              // Si se ha cerrado un intento, se añade al historial que se ve en pantalla.
               if (
                 analisis.intentoFinalizado
               ) {
@@ -3262,6 +3317,7 @@ function PressHombroCameraPreview(
         }
       }
 
+    // Si MediaPipe falla en un fotograma, se registra en consola y el bucle continúa.
     } catch (error) {
       console.error(
         "Error analizando press:",
@@ -3283,6 +3339,7 @@ function PressHombroCameraPreview(
 
 
 
+  // Arranca el bucle de análisis (cancela antes uno anterior si existía).
   const iniciarAnalisis =
     useCallback(
       function iniciarAnalisisCallback() {
@@ -3315,6 +3372,7 @@ function PressHombroCameraPreview(
 
 
 
+  // Cuando el <video> de la webcam ya tiene imagen, se arranca el análisis.
   function videoPreparado() {
     iniciarAnalisis();
   }
@@ -3734,6 +3792,7 @@ interface CameraPreviewProps {
 }
 
 
+// COMPONENTE QUE EXPORTA EL ARCHIVO: según el ejercicio elegido en App, monta el de curl, sentadilla o press.
 function CameraPreview(
   props: CameraPreviewProps
 ) {

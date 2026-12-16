@@ -510,6 +510,7 @@ function CurlVideoPreview(
 
   // Una pausa conserva la sesión y publica
   // los acumulados obtenidos hasta ese instante.
+  // PAUSA (evento onPause): se para el bucle sin borrar el estado del ejercicio.
   function pausarAnalisisVideo() {
     detenerAnalisisVideo();
 
@@ -1020,6 +1021,7 @@ function CurlVideoPreview(
         performance.now();
 
 
+      // MediaPipe: puntos del cuerpo en este fotograma. resultado.landmarks[0] son los 33 puntos de la persona (x, y de 0 a 1).
       const resultado =
         poseLandmarker.detectForVideo(
           video,
@@ -1233,6 +1235,7 @@ function CurlVideoPreview(
     // SEEK
     // ------------------------------------------------
 
+    // El usuario está saltando a otro momento del vídeo: no se analiza hasta que termine el salto.
     if (
       video.seeking
     ) {
@@ -1249,6 +1252,7 @@ function CurlVideoPreview(
     // FINAL
     // ------------------------------------------------
 
+    // El vídeo ha terminado: se para el bucle y se conserva el resumen.
     if (
       video.ended
     ) {
@@ -1263,6 +1267,7 @@ function CurlVideoPreview(
     // PAUSA
     // ------------------------------------------------
 
+    // El vídeo está en pausa: se para el bucle pero se conserva el estado (al reanudar sigue donde estaba).
     if (
       video.paused
     ) {
@@ -1375,6 +1380,7 @@ function CurlVideoPreview(
   // VÍDEO TERMINADO
   // ==================================================
 
+  // FIN DEL VÍDEO (evento onEnded): se para el análisis y se deja el resumen de la serie.
   function videoTerminado() {
     detenerAnalisisVideo();
 
@@ -1423,6 +1429,8 @@ function CurlVideoPreview(
   // SEEK
   // ==================================================
 
+  // SALTO EN EL VÍDEO (evento onSeeked): saltar rompe la continuidad de una repetición,
+  // así que se reinicia el análisis desde el nuevo punto para no mezclar trozos de repeticiones distintas.
   function manejarSeekVideo() {
     if (
       !videoSubidoRef.current
@@ -2615,6 +2623,7 @@ function SentadillaVideoPreviewIntegrado(
       const inicioInferencia =
         performance.now();
 
+      // MediaPipe: puntos del cuerpo en este fotograma. resultado.landmarks[0] son los 33 puntos de la persona (x, y de 0 a 1).
       const resultado =
         poseLandmarker.detectForVideo(
           video,
@@ -3049,6 +3058,7 @@ function SentadillaVideoPreviewIntegrado(
   // PAUSAR
   // ==================================================
 
+  // PAUSA (evento onPause): se para el bucle sin borrar el estado del ejercicio.
   function pausarAnalisisVideo() {
     detenerAnalisisVideo();
 
@@ -3063,6 +3073,8 @@ function SentadillaVideoPreviewIntegrado(
   // SALTO MANUAL EN EL VÍDEO
   // ==================================================
 
+  // SALTO EN EL VÍDEO (evento onSeeked): saltar rompe la continuidad de una repetición,
+  // así que se reinicia el análisis desde el nuevo punto para no mezclar trozos de repeticiones distintas.
   function manejarSeekSentadilla() {
     const video =
       videoRef.current;
@@ -3132,6 +3144,7 @@ function SentadillaVideoPreviewIntegrado(
   // VÍDEO TERMINADO
   // ==================================================
 
+  // FIN DEL VÍDEO (evento onEnded): se para el análisis y se deja el resumen de la serie.
   function videoTerminado() {
     detenerAnalisisVideo();
 
@@ -3630,6 +3643,7 @@ interface PressHombroVideoPreviewProps
 }
 
 
+// PRESS DE HOMBRO CON VÍDEO GRABADO (vista frontal, dos brazos). Misma estructura que el curl con vídeo.
 function PressHombroVideoPreviewIntegrado(
   props: PressHombroVideoPreviewProps
 ) {
@@ -4191,6 +4205,7 @@ function PressHombroVideoPreviewIntegrado(
         performance.now();
 
 
+      // MediaPipe: puntos del cuerpo en este fotograma. resultado.landmarks[0] son los 33 puntos de la persona (x, y de 0 a 1).
       const resultado =
         poseLandmarker.detectForVideo(
           video,
@@ -4576,6 +4591,7 @@ function PressHombroVideoPreviewIntegrado(
   // PAUSAR
   // ==================================================
 
+  // PAUSA (evento onPause): se para el bucle sin borrar el estado del ejercicio.
   function pausarAnalisisVideo() {
     detenerAnalisisVideo();
 
@@ -4590,6 +4606,8 @@ function PressHombroVideoPreviewIntegrado(
   // SALTO MANUAL EN EL VÍDEO
   // ==================================================
 
+  // SALTO EN EL VÍDEO (evento onSeeked): saltar rompe la continuidad de una repetición,
+  // así que se reinicia el análisis desde el nuevo punto para no mezclar trozos de repeticiones distintas.
   function manejarSeekVideo() {
     const video =
       videoRef.current;
@@ -4661,6 +4679,7 @@ function PressHombroVideoPreviewIntegrado(
   // VÍDEO TERMINADO
   // ==================================================
 
+  // FIN DEL VÍDEO (evento onEnded): se para el análisis y se deja el resumen de la serie.
   function videoTerminado() {
     detenerAnalisisVideo();
 

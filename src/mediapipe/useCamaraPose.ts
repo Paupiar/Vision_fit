@@ -1,3 +1,5 @@
+// HOOK DE CÁMARA + MEDIAPIPE (lo usa CameraPreview): pide la webcam, carga el detector, arranca el análisis
+// y, al salir o cambiar de ejercicio, para el bucle y apaga la cámara.
 // Importamos useEffect porque el hook debe
 // sincronizar React con dos sistemas externos:
 // la webcam del navegador y MediaPipe.
@@ -85,6 +87,7 @@ interface ParametrosUseCamaraPose {
 // HOOK COMPARTIDO DE CÁMARA + MEDIAPIPE
 // ==================================================
 
+// Recibe las referencias del ejercicio (vídeo, detector y bucle) y la función que arranca su análisis.
 export function useCamaraPose(
   parametros: ParametrosUseCamaraPose
 ) {
@@ -99,6 +102,7 @@ export function useCamaraPose(
     parametros;
 
 
+  // Todo ocurre en un useEffect: se ejecuta al montar el componente y su "return" limpia al desmontarlo.
   useEffect(
     function gestionarCamaraYMediaPipe() {
       // Stream real de la webcam.

@@ -1,3 +1,5 @@
+// HOOK DE CONTROL DE LA SESIÓN: une la máquina de estados (useEstadoSesion) con la cuenta atrás 3-2-1
+// y ofrece empezarAnalisis, finalizarAnalisis y reiniciarSesion a los componentes.
 // Importamos los hooks necesarios de React.
 import {
   useCallback,
@@ -203,6 +205,7 @@ export function useControlSesion() {
           3;
 
 
+        // Cuenta atrás con setInterval cada segundo; al llegar a 0 prepara el ejercicio y pasa a "analizando".
         intervaloCuentaAtrasRef.current =
           window.setInterval(
             function actualizarCuentaAtras() {
