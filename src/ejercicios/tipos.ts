@@ -28,7 +28,8 @@ export type EjercicioId =
   "press-hombro" |
   // Ejercicios nuevos (umbrales provisionales, a calibrar).
   "flexiones" |
-  "zancada";
+  "zancada" |
+  "elevaciones-laterales";
 
 
 // --------------------------------------------------
@@ -138,6 +139,23 @@ export const EJERCICIOS:
 
       nombre:
         "Zancada",
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // ELEVACIONES LATERALES
+    // ------------------------------------------------
+
+    // Vista frontal, los dos brazos a la vez.
+    {
+      id:
+        "elevaciones-laterales",
+
+      nombre:
+        "Elevaciones laterales",
 
       disponible:
         true

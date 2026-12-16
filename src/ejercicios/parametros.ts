@@ -61,3 +61,16 @@ export const PARAMETROS_ZANCADA = {
   arriba: 160, inicio: 140, abajo: 100, excursionMinima: 25, framesMovimientoMinimos: 3,
   inclinacionMaxima: 30, framesErrorConsecutivos: 3,
 };
+// ELEVACIONES LATERALES (vista frontal, los dos brazos; ángulo cadera-hombro-codo de cada lado, en grados). A calibrar:
+// - abajo 30: los dos brazos por debajo -> posición baja (inicio y cierre del intento)
+// - arriba 80: los dos brazos por encima -> altura del hombro alcanzada (la repetición contará al bajar)
+// - alturaMaxima 105: por encima, el brazo sube más allá del hombro (90º = brazo horizontal; 15º de margen)
+// - framesErrorConsecutivos 3: el aviso de altura salta si un brazo supera alturaMaxima 3 fotogramas seguidos
+// - excursionMinima 25 y framesMovimientoMinimos 3: un intento sin llegar arriba solo se registra si subió al
+//   menos 25º sobre la posición baja durante 3 fotogramas
+// - diferenciaMaxima 15 y porcentajeDescompensado 20: misma regla de simetría que el press (diferencia > 15º
+//   entre brazos en >= 20 % de los fotogramas del intento), con sus propios valores para calibrarlos por separado
+export const PARAMETROS_ELEVACIONES = {
+  abajo: 30, arriba: 80, alturaMaxima: 105, framesErrorConsecutivos: 3,
+  excursionMinima: 25, framesMovimientoMinimos: 3, diferenciaMaxima: 15, porcentajeDescompensado: 20,
+};

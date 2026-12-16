@@ -125,6 +125,12 @@ function obtenerIconoEjercicio(
 
   }
 
+  if (ejercicio === "elevaciones-laterales") {
+
+    return "⟷";
+
+  }
+
   return "↑";
 
 }
@@ -158,6 +164,12 @@ function obtenerDescripcionEjercicio(
   if (ejercicio === "zancada") {
 
     return "Profundidad y tronco vertical";
+
+  }
+
+  if (ejercicio === "elevaciones-laterales") {
+
+    return "Altura y simetría de los brazos";
 
   }
 

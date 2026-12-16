@@ -10,10 +10,11 @@
 import { convertirAPixeles, dibujarConexion, dibujarLandmark, esLandmarkValido } from '../mediapipe/dibujo';
 import type { PuntoPose } from '../mediapipe/dibujo';
 import type { Lado } from '../ejercicios/landmarks';
-import { LANDMARKS_FLEXIONES, LANDMARKS_ZANCADA } from '../ejercicios/landmarks';
+import { LANDMARKS_ELEVACIONES, LANDMARKS_FLEXIONES, LANDMARKS_ZANCADA } from '../ejercicios/landmarks';
 import type { EjercicioId } from '../ejercicios/tipos';
 import type { PuntoAnalisis, RegistroIntento } from '../ejercicios/registro';
 import { analizarFlexiones, calcularResumenSesionFlexiones, crearEstadoFlexiones, interrumpirFlexiones } from '../ejercicios/flexiones';
+import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEstadoElevaciones, interrumpirElevaciones } from '../ejercicios/elevacionesLaterales';
 import { analizarZancada, calcularResumenSesionZancada, crearEstadoZancada, interrumpirZancada } from '../ejercicios/zancada';
 
 // Puntos ya convertidos a píxeles, por nombre. null = el punto no es válido en este fotograma.
@@ -158,10 +159,64 @@ const ADAPTADOR_ZANCADA: AdaptadorEjercicio = {
   },
 };
 
+// ==================================================
+// ELEVACIONES LATERALES (vista frontal, bilateral: el lado elegido no se usa)
+// ==================================================
+const L = LANDMARKS_ELEVACIONES;
+const ADAPTADOR_ELEVACIONES: AdaptadorEjercicio = {
+  id: 'elevaciones-laterales', nombre: 'elevaciones laterales',
+  puntos: () => ({ hombroIzquierdo: L.izquierdo.hombro, codoIzquierdo: L.izquierdo.codo, caderaIzquierda: L.izquierdo.cadera,
+    hombroDerecho: L.derecho.hombro, codoDerecho: L.derecho.codo, caderaDerecha: L.derecho.cadera }),
+  obligatorios: ['hombroIzquierdo', 'codoIzquierdo', 'caderaIzquierda', 'hombroDerecho', 'codoDerecho', 'caderaDerecha'],
+  conexiones: [['caderaIzquierda', 'hombroIzquierdo'], ['hombroIzquierdo', 'codoIzquierdo'],
+    ['caderaDerecha', 'hombroDerecho'], ['hombroDerecho', 'codoDerecho'], ['hombroIzquierdo', 'hombroDerecho']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de las elevaciones laterales.',
+  instrucciones: [
+    'Colócate de frente a la cámara, de pie, a unos 2 metros.',
+    'Mantén visibles los dos hombros, codos y caderas.',
+    'Deja espacio a los lados para los brazos extendidos.',
+    'Sube los brazos por los lados (no hacia delante): de frente, una elevación hacia delante parece más baja.',
+    'Empieza con los dos brazos junto al cuerpo.',
+  ],
+  valorDetalle: () => 'Bilateral',
+  mensajeCuentaAtras: 'Mantén los dos brazos junto al cuerpo. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de frente y muestra los dos brazos y la cadera',
+  mensajePerdida: 'Seguimiento perdido. Muestra los dos brazos y bájalos.',
+  crearSesion() {
+    const estado = crearEstadoElevaciones();
+    return {
+      analizar(p) {
+        const r = analizarElevacionesLaterales(estado, obligatorio(p, 'hombroIzquierdo'), obligatorio(p, 'codoIzquierdo'),
+          obligatorio(p, 'caderaIzquierda'), obligatorio(p, 'hombroDerecho'), obligatorio(p, 'codoDerecho'), obligatorio(p, 'caderaDerecha'));
+        return { repeticiones: r.repeticiones, fase: r.fase,
+          metricas: [{ etiqueta: 'Fase', valor: r.fase }, { etiqueta: 'Brazo izquierdo', valor: grados(r.anguloIzquierdo) },
+            { etiqueta: 'Brazo derecho', valor: grados(r.anguloDerecho) }, { etiqueta: 'Diferencia', valor: grados(r.diferenciaAngular) }],
+          feedbackMovimiento: r.feedbackMovimiento,
+          avisos: [{ etiqueta: 'Altura', texto: r.feedbackAltura }, { etiqueta: 'Simetría', texto: r.feedbackSimetria }],
+          intentoFinalizado: r.intentoFinalizado, destacar: r.cambioFase || r.intentoFinalizado };
+      },
+      interrumpir: () => interrumpirElevaciones(estado),
+      historial: () => estado.historial.map(r => ({ numero: r.numero, resultado: r.resultado, registro: r,
+        detalles: [`Altura máxima: izquierdo ${grados(r.maxIzquierdo)} · derecho ${grados(r.maxDerecho)}`,
+          `Diferencia media: ${grados(r.diferenciaMedia)} · máxima: ${grados(r.diferenciaMaxima)}`,
+          `Descompensado: ${Math.round(r.porcentajeDescompensado)} %`] })),
+      resumen() {
+        const s = calcularResumenSesionElevaciones(estado.historial);
+        return { total: s.total, correctas: s.correctas, porcentajeCorrectas: s.porcentajeCorrectas,
+          errorMasFrecuente: s.errorMasFrecuente,
+          metricas: [{ etiqueta: 'Por encima del hombro', valor: s.porEncimaHombro },
+            { etiqueta: 'Descompensadas', valor: s.descompensadas },
+            { etiqueta: 'Recorridos completos', valor: s.completas }, { etiqueta: 'Intentos incompletos', valor: s.incompletas }] };
+      },
+    };
+  },
+};
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
   zancada: ADAPTADOR_ZANCADA,
+  'elevaciones-laterales': ADAPTADOR_ELEVACIONES,
 };
 
 // ==================================================

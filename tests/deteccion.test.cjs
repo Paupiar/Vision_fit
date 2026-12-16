@@ -403,3 +403,67 @@ test('adaptador zancada: puntos del lado izquierdo, hombro opcional y sesión co
   let ultimo; for (const ang of [170, 135, 95, 135, 170]) ultimo = sesion.analizar({ hombro: h, cadera: c, rodilla: r, tobillo: tercerPunto(c, r, ang) });
   assert.equal(ultimo.repeticiones, 1); assert.equal(sesion.historial()[0].resultado, 'Correcta');
 });
+
+// ==================================================
+// ELEVACIONES LATERALES (vista frontal, dos brazos)
+// ==================================================
+// Hombros en (100,100) y (200,100), caderas justo debajo; cada codo se coloca para que el ángulo
+// cadera-hombro-codo sea el indicado (0 = brazo pegado al cuerpo, 90 = a la altura del hombro).
+const elev = cargarPerezoso('../.test-build/ejercicios/elevacionesLaterales.js');
+function frameElev(e, ai, ad = ai, { visCodo = 1 } = {}) {
+  const hi = punto(100, 100), cadi = punto(100, 250), hd = punto(200, 100), cadd = punto(200, 250);
+  const ci = tercerPunto(cadi, hi, ai), cd = tercerPunto(cadd, hd, -ad);
+  return elev.analizarElevacionesLaterales(e, hi, { ...ci, visibility: visCodo }, cadi, hd, cd, cadd);
+}
+function cicloElev(e, angles = [15, 40, 70, 85, 70, 40, 15]) {
+  return angles.map(a => frameElev(e, a)).at(-1);
+}
+test('elevaciones: repetición completa cuenta al bajar y es correcta', () => {
+  const e = elev.crearEstadoElevaciones(); const r = cicloElev(e);
+  assert.equal(r.repeticionSumada, true); assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].resultado, 'Correcta');
+  assert.equal(elev.calcularResumenSesionElevaciones(e.historial).correctas, 1);
+});
+test('elevaciones: elevación insuficiente se registra sin sumar', () => {
+  const e = elev.crearEstadoElevaciones(); cicloElev(e, [15, 40, 55, 60, 55, 40, 15]); cicloElev(e);
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial.length, 2);
+  assert.equal(e.historial[0].numeroRepeticion, null); assert.match(e.historial[0].resultado, /Elevación insuficiente/);
+  assert.equal(e.historial[1].resultado, 'Correcta');
+});
+test('elevaciones: ruido, un pico y una posición inicial alta no crean registros', () => {
+  const e = elev.crearEstadoElevaciones();
+  cicloElev(e, [85, 60, 85]); cicloElev(e, [15, 25, 15]); cicloElev(e, [15, 50, 15]);
+  for (let i = 0; i < 200; i++) frameElev(e, 15);
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+});
+test('elevaciones: subir por encima del hombro de forma persistente activa el aviso solo en ese intento', () => {
+  const e = elev.crearEstadoElevaciones(); cicloElev(e, [15, 40, 85, 115, 115, 115, 85, 40, 15]); cicloElev(e);
+  assert.deepEqual(e.historial.map(r => r.errorAltura), [true, false]);
+  assert.match(e.historial[0].resultado, /Subir por encima del hombro/); assert.equal(e.repeticiones, 2);
+});
+test('elevaciones: un pico de 2 fotogramas por encima del hombro no activa el aviso', () => {
+  const e = elev.crearEstadoElevaciones(); cicloElev(e, [15, 40, 85, 115, 115, 85, 40, 15]);
+  assert.equal(e.historial[0].errorAltura, false);
+});
+test('elevaciones: descompensación entre brazos (regla del press) y simetría correcta', () => {
+  const e = elev.crearEstadoElevaciones(); frameElev(e, 15); frameElev(e, 40);
+  for (let i = 0; i < 5; i++) frameElev(e, 85, 60);
+  frameElev(e, 85); frameElev(e, 40); frameElev(e, 15); cicloElev(e);
+  assert.deepEqual(e.historial.map(r => r.errorSimetria), [true, false]);
+  assert.match(e.historial[0].resultado, /Descompensación entre brazos/);
+  const s = elev.calcularResumenSesionElevaciones(e.historial); assert.equal(s.descompensadas, 1); assert.equal(s.correctas, 1);
+});
+test('elevaciones: codo con visibilidad < 0,7 interrumpe y obliga a volver abajo', () => {
+  const e = elev.crearEstadoElevaciones(); frameElev(e, 15); frameElev(e, 50);
+  const r = frameElev(e, 70, 70, { visCodo: 0.5 }); assert.equal(Number.isFinite(r.anguloIzquierdo), false);
+  frameElev(e, 85); frameElev(e, 15); assert.equal(e.historial.length, 0);
+  cicloElev(e); assert.equal(e.repeticiones, 1);
+});
+test('adaptador elevaciones: bilateral (ignora el lado) y sesión completa', () => {
+  const a = adaptadores.ADAPTADORES['elevaciones-laterales'];
+  const visibles = { 11: punto(.4, .3), 12: punto(.6, .3), 13: punto(.35, .4), 14: punto(.65, .4), 23: punto(.42, .6), 24: punto(.58, .6) };
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'derecho', lienzo).faltaObligatorio, false);
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde({ ...visibles, 24: punto(.58, .6, .3) }), a, 'izquierdo', lienzo).faltaObligatorio, true);
+  const sesion = a.crearSesion(); const hi = punto(100, 100), cadi = punto(100, 250), hd = punto(200, 100), cadd = punto(200, 250);
+  let ultimo; for (const ang of [15, 40, 85, 40, 15]) ultimo = sesion.analizar({ hombroIzquierdo: hi, codoIzquierdo: tercerPunto(cadi, hi, ang), caderaIzquierda: cadi, hombroDerecho: hd, codoDerecho: tercerPunto(cadd, hd, -ang), caderaDerecha: cadd });
+  assert.equal(ultimo.repeticiones, 1); assert.equal(sesion.historial()[0].resultado, 'Correcta');
+});

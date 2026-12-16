@@ -170,3 +170,18 @@ export const LANDMARKS_ZANCADA = {
   izquierdo: { hombro: 11, cadera: 23, rodilla: 25, tobillo: 27 },
   derecho: { hombro: 12, cadera: 24, rodilla: 26, tobillo: 28 }
 };
+
+
+// ==================================================
+// ELEVACIONES LATERALES (vista frontal, bilateral)
+// ==================================================
+//
+// Como el press, se analizan los dos brazos a la vez.
+// El ángulo de cada lado es cadera-hombro-codo.
+// La muñeca no se usa.
+// ==================================================
+
+export const LANDMARKS_ELEVACIONES = {
+  izquierdo: { hombro: 11, codo: 13, cadera: 23 },
+  derecho: { hombro: 12, codo: 14, cadera: 24 }
+};
