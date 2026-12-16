@@ -29,7 +29,8 @@ export type EjercicioId =
   // Ejercicios nuevos (umbrales provisionales, a calibrar).
   "flexiones" |
   "zancada" |
-  "elevaciones-laterales";
+  "elevaciones-laterales" |
+  "sentadilla-frontal";
 
 
 // --------------------------------------------------
@@ -156,6 +157,24 @@ export const EJERCICIOS:
 
       nombre:
         "Elevaciones laterales",
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // SENTADILLA FRONTAL
+    // ------------------------------------------------
+
+    // Vista frontal. Ejercicio separado de la sentadilla
+    // lateral para no cambiar su análisis.
+    {
+      id:
+        "sentadilla-frontal",
+
+      nombre:
+        "Sentadilla frontal",
 
       disponible:
         true

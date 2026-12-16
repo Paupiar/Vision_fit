@@ -10,11 +10,12 @@
 import { convertirAPixeles, dibujarConexion, dibujarLandmark, esLandmarkValido } from '../mediapipe/dibujo';
 import type { PuntoPose } from '../mediapipe/dibujo';
 import type { Lado } from '../ejercicios/landmarks';
-import { LANDMARKS_ELEVACIONES, LANDMARKS_FLEXIONES, LANDMARKS_ZANCADA } from '../ejercicios/landmarks';
+import { LANDMARKS_ELEVACIONES, LANDMARKS_FLEXIONES, LANDMARKS_SENTADILLA_FRONTAL, LANDMARKS_ZANCADA } from '../ejercicios/landmarks';
 import type { EjercicioId } from '../ejercicios/tipos';
 import type { PuntoAnalisis, RegistroIntento } from '../ejercicios/registro';
 import { analizarFlexiones, calcularResumenSesionFlexiones, crearEstadoFlexiones, interrumpirFlexiones } from '../ejercicios/flexiones';
 import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEstadoElevaciones, interrumpirElevaciones } from '../ejercicios/elevacionesLaterales';
+import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarZancada, calcularResumenSesionZancada, crearEstadoZancada, interrumpirZancada } from '../ejercicios/zancada';
 
 // Puntos ya convertidos a píxeles, por nombre. null = el punto no es válido en este fotograma.
@@ -212,11 +213,66 @@ const ADAPTADOR_ELEVACIONES: AdaptadorEjercicio = {
   },
 };
 
+// ==================================================
+// SENTADILLA FRONTAL (vista frontal, bilateral: el lado elegido no se usa)
+// ==================================================
+const SF = LANDMARKS_SENTADILLA_FRONTAL;
+// Muestra un número con dos decimales (altura relativa y ratio de rodillas no son grados).
+function decimal(valor: number | null): string {
+  return valor === null || !Number.isFinite(valor) ? '—' : valor.toFixed(2);
+}
+const ADAPTADOR_SENTADILLA_FRONTAL: AdaptadorEjercicio = {
+  id: 'sentadilla-frontal', nombre: 'sentadilla frontal',
+  puntos: () => ({ caderaIzquierda: SF.izquierdo.cadera, rodillaIzquierda: SF.izquierdo.rodilla, tobilloIzquierdo: SF.izquierdo.tobillo,
+    caderaDerecha: SF.derecho.cadera, rodillaDerecha: SF.derecho.rodilla, tobilloDerecho: SF.derecho.tobillo }),
+  obligatorios: ['caderaIzquierda', 'rodillaIzquierda', 'tobilloIzquierdo', 'caderaDerecha', 'rodillaDerecha', 'tobilloDerecho'],
+  conexiones: [['caderaIzquierda', 'rodillaIzquierda'], ['rodillaIzquierda', 'tobilloIzquierdo'],
+    ['caderaDerecha', 'rodillaDerecha'], ['rodillaDerecha', 'tobilloDerecho'], ['caderaIzquierda', 'caderaDerecha']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de la sentadilla frontal.',
+  instrucciones: [
+    'Colócate de frente a la cámara, con la cámara a la altura de la cadera, a unos 2-3 metros.',
+    'Mantén visibles las dos caderas, rodillas y tobillos durante todo el movimiento.',
+    'Separa los pies al menos al ancho de las caderas.',
+    'Empieza de pie. Para la profundidad y el tronco, usa también la sentadilla de lado.',
+  ],
+  valorDetalle: () => 'Bilateral',
+  mensajeCuentaAtras: 'Ponte de pie de frente a la cámara. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de frente y muestra las dos piernas',
+  mensajePerdida: 'Seguimiento perdido. Muestra las dos piernas y ponte de pie.',
+  crearSesion() {
+    const estado = crearEstadoSentadillaFrontal();
+    return {
+      analizar(p) {
+        const r = analizarSentadillaFrontal(estado, obligatorio(p, 'caderaIzquierda'), obligatorio(p, 'rodillaIzquierda'),
+          obligatorio(p, 'tobilloIzquierdo'), obligatorio(p, 'caderaDerecha'), obligatorio(p, 'rodillaDerecha'), obligatorio(p, 'tobilloDerecho'));
+        return { repeticiones: r.repeticiones, fase: r.fase,
+          metricas: [{ etiqueta: 'Fase', valor: r.fase }, { etiqueta: 'Altura de la cadera', valor: decimal(r.alturaRelativa) },
+            { etiqueta: 'Rodillas / tobillos', valor: decimal(r.ratioRodillas) }],
+          feedbackMovimiento: r.feedbackMovimiento, avisos: [{ etiqueta: 'Rodillas', texto: r.feedbackValgo }],
+          intentoFinalizado: r.intentoFinalizado, destacar: r.cambioFase || r.intentoFinalizado };
+      },
+      interrumpir: () => interrumpirSentadillaFrontal(estado),
+      historial: () => estado.historial.map(r => ({ numero: r.numero, resultado: r.resultado, registro: r,
+        detalles: [`Altura mínima de la cadera: ${decimal(r.alturaMinima)} (1 = de pie, 0 = muslo paralelo)`,
+          `Ratio mínimo rodillas / tobillos: ${decimal(r.ratioRodillasMinimo)}`] })),
+      resumen() {
+        const s = calcularResumenSesionSentadillaFrontal(estado.historial);
+        return { total: s.total, correctas: s.correctas, porcentajeCorrectas: s.porcentajeCorrectas,
+          errorMasFrecuente: s.errorMasFrecuente,
+          metricas: [{ etiqueta: 'Rodillas hacia dentro', valor: s.valgo },
+            { etiqueta: 'Profundidad insuficiente', valor: s.profundidadInsuficiente },
+            { etiqueta: 'Recorridos completos', valor: s.completas }, { etiqueta: 'No evaluadas', valor: s.noEvaluadas }] };
+      },
+    };
+  },
+};
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
   zancada: ADAPTADOR_ZANCADA,
   'elevaciones-laterales': ADAPTADOR_ELEVACIONES,
+  'sentadilla-frontal': ADAPTADOR_SENTADILLA_FRONTAL,
 };
 
 // ==================================================

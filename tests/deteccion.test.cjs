@@ -467,3 +467,76 @@ test('adaptador elevaciones: bilateral (ignora el lado) y sesión completa', () 
   let ultimo; for (const ang of [15, 40, 85, 40, 15]) ultimo = sesion.analizar({ hombroIzquierdo: hi, codoIzquierdo: tercerPunto(cadi, hi, ang), caderaIzquierda: cadi, hombroDerecho: hd, codoDerecho: tercerPunto(cadd, hd, -ang), caderaDerecha: cadd });
   assert.equal(ultimo.repeticiones, 1); assert.equal(sesion.historial()[0].resultado, 'Correcta');
 });
+
+// ==================================================
+// SENTADILLA FRONTAL (vista frontal, aviso de valgo)
+// ==================================================
+// Tobillos en y=300 separados 120 px (20 px si `tobillosJuntos`), rodillas en y=200 separadas `ratio` veces la
+// distancia entre tobillos, caderas separadas 100 px a una altura relativa `h` (1 = de pie, 0 = muslo paralelo).
+const sf = cargarPerezoso('../.test-build/ejercicios/sentadillaFrontal.js');
+function frameSF(e, h, { ratio = 1, visRodilla = 1, tobillosJuntos = false } = {}) {
+  const sepT = tobillosJuntos ? 20 : 120, sepR = sepT * ratio;
+  const ti = punto(150 - sepT / 2, 300), td = punto(150 + sepT / 2, 300);
+  const ri = punto(150 - sepR / 2, 200, visRodilla), rd = punto(150 + sepR / 2, 200);
+  const ci = punto(100, 200 - h * 100), cd = punto(200, 200 - h * 100);
+  return sf.analizarSentadillaFrontal(e, ci, ri, ti, cd, rd, td);
+}
+function cicloSF(e, alturas = [1, 0.6, 0.4, 0.3, 0.4, 0.6, 1], opts) {
+  return alturas.map(h => frameSF(e, h, opts)).at(-1);
+}
+test('sentadilla frontal: repetición completa cuenta al subir y es correcta', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); const r = cicloSF(e);
+  for (let i = 0; i < 10; i++) frameSF(e, 1);
+  assert.equal(r.repeticionSumada, true); assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].resultado, 'Correcta');
+  assert.ok(Math.abs(frameSF(e, 1).alturaRelativa - 1) < 0.01);
+});
+test('sentadilla frontal: profundidad insuficiente se registra sin sumar', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); cicloSF(e, [1, 0.6, 0.5, 0.45, 0.5, 0.6, 1]); cicloSF(e);
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].numeroRepeticion, null);
+  assert.match(e.historial[0].resultado, /Profundidad insuficiente/); assert.equal(e.historial[1].resultado, 'Correcta');
+});
+test('sentadilla frontal: ruido, un pico y una posición inicial baja no crean registros', () => {
+  const e = sf.crearEstadoSentadillaFrontal();
+  cicloSF(e, [0.3, 0.5, 0.3]); cicloSF(e, [1, 0.75, 1]); cicloSF(e, [1, 0.5, 1]);
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+});
+test('sentadilla frontal: rodillas hacia dentro de forma persistente activan el aviso de valgo solo en ese intento', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); frameSF(e, 1);
+  for (const h of [0.6, 0.4, 0.3, 0.4, 0.6]) frameSF(e, h, { ratio: 0.6 });
+  frameSF(e, 1); cicloSF(e);
+  assert.deepEqual(e.historial.map(r => r.errorValgo), [true, false]);
+  assert.match(e.historial[0].resultado, /Rodillas hacia dentro \(valgo\)/);
+  assert.ok(e.historial[0].ratioRodillasMinimo < 0.65);
+  assert.equal(sf.calcularResumenSesionSentadillaFrontal(e.historial).valgo, 1);
+});
+test('sentadilla frontal: rodillas alineadas o un pico de 2 fotogramas no activan el aviso', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); cicloSF(e, undefined, { ratio: 0.9 });
+  frameSF(e, 1); frameSF(e, 0.6, { ratio: 0.6 }); frameSF(e, 0.4, { ratio: 0.6 });
+  for (const h of [0.3, 0.4, 0.6, 1]) frameSF(e, h);
+  assert.deepEqual(e.historial.map(r => r.errorValgo), [false, false]);
+});
+test('sentadilla frontal: tobillos demasiado juntos dejan el valgo no evaluado (ni error ni correcta)', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); cicloSF(e, undefined, { tobillosJuntos: true, ratio: 0.5 });
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].errorValgo, false); assert.equal(e.historial[0].evaluacionCompleta, false);
+  const s = sf.calcularResumenSesionSentadillaFrontal(e.historial); assert.equal(s.correctas, 0); assert.equal(s.noEvaluadas, 1);
+});
+test('sentadilla frontal: rodilla con visibilidad < 0,7 interrumpe y obliga a ponerse de pie', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); frameSF(e, 1); frameSF(e, 0.6);
+  const r = frameSF(e, 0.4, { visRodilla: 0.5 }); assert.equal(Number.isFinite(r.alturaRelativa), false);
+  frameSF(e, 0.3); frameSF(e, 1); assert.equal(e.historial.length, 0);
+  cicloSF(e); assert.equal(e.repeticiones, 1);
+});
+test('sentadilla frontal: la sentadilla lateral original no cambia (ejercicio separado)', () => {
+  assert.notEqual(sf.analizarSentadillaFrontal, squat.analizarSentadilla);
+  const e = squat.crearEstadoSentadilla(); cicloSquat(e); assert.equal(e.historial[0].resultado, 'Correcta');
+});
+test('adaptador sentadilla frontal: bilateral y sesión completa', () => {
+  const a = adaptadores.ADAPTADORES['sentadilla-frontal'];
+  const visibles = { 23: punto(.45, .5), 24: punto(.55, .5), 25: punto(.44, .7), 26: punto(.56, .7), 27: punto(.44, .9), 28: punto(.56, .9) };
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'derecho', lienzo).faltaObligatorio, false);
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde({ ...visibles, 27: punto(.44, .9, .2) }), a, 'derecho', lienzo).faltaObligatorio, true);
+  const sesion = a.crearSesion(); let ultimo;
+  for (const h of [1, 0.6, 0.3, 0.6, 1]) ultimo = sesion.analizar({ caderaIzquierda: punto(100, 200 - h * 100), rodillaIzquierda: punto(90, 200),
+    tobilloIzquierdo: punto(90, 300), caderaDerecha: punto(200, 200 - h * 100), rodillaDerecha: punto(210, 200), tobilloDerecho: punto(210, 300) });
+  assert.equal(ultimo.repeticiones, 1); assert.equal(sesion.historial()[0].resultado, 'Correcta');
+});

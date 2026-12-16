@@ -185,3 +185,18 @@ export const LANDMARKS_ELEVACIONES = {
   izquierdo: { hombro: 11, codo: 13, cadera: 23 },
   derecho: { hombro: 12, codo: 14, cadera: 24 }
 };
+
+
+// ==================================================
+// SENTADILLA FRONTAL (vista frontal, bilateral)
+// ==================================================
+//
+// Se usan caderas, rodillas y tobillos de los dos lados:
+// la altura de la cadera para contar y la separación
+// de rodillas y tobillos para el valgo.
+// ==================================================
+
+export const LANDMARKS_SENTADILLA_FRONTAL = {
+  izquierdo: { cadera: 23, rodilla: 25, tobillo: 27 },
+  derecho: { cadera: 24, rodilla: 26, tobillo: 28 }
+};

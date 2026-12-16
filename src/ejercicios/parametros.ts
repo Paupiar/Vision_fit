@@ -74,3 +74,21 @@ export const PARAMETROS_ELEVACIONES = {
   abajo: 30, arriba: 80, alturaMaxima: 105, framesErrorConsecutivos: 3,
   excursionMinima: 25, framesMovimientoMinimos: 3, diferenciaMaxima: 15, porcentajeDescompensado: 20,
 };
+// SENTADILLA FRONTAL (vista frontal). Ejercicio separado de la sentadilla lateral, que no cambia. A calibrar:
+// De frente el muslo se acerca a la cámara y el ángulo cadera-rodilla-tobillo apenas cambia en 2D, así que el
+// conteo usa la ALTURA RELATIVA DE LA CADERA: (y de la rodilla - y de la cadera) / longitud de la tibia, media de
+// los dos lados. Vale ~1 de pie y ~0 con el muslo paralelo al suelo.
+// - arriba 0.8: de pie -> "preparado" y cierre del intento al subir
+// - inicio 0.7: por debajo empieza el intento (histéresis con arriba)
+// - abajo 0.35: profundidad suficiente (cadera cerca de la altura de la rodilla)
+// - excursionMinima 0.2 y framesMovimientoMinimos 3: un intento sin profundidad solo se registra si bajó al menos
+//   0,2 durante 3 fotogramas
+// VALGO (rodillas hacia dentro): ratio = distancia horizontal entre rodillas / distancia horizontal entre tobillos.
+// - ratioMinimoRodillas 0.8: por debajo, las rodillas se han cerrado respecto a los pies
+// - framesErrorConsecutivos 3: el aviso salta si el ratio está por debajo 3 fotogramas seguidos
+// - separacionMinimaTobillos 0.5: si los tobillos están más juntos que el 50 % del ancho de caderas, el ratio no
+//   es fiable (dividiría por casi cero) y el valgo queda "no evaluado"
+export const PARAMETROS_SENTADILLA_FRONTAL = {
+  arriba: 0.8, inicio: 0.7, abajo: 0.35, excursionMinima: 0.2, framesMovimientoMinimos: 3,
+  ratioMinimoRodillas: 0.8, framesErrorConsecutivos: 3, separacionMinimaTobillos: 0.5,
+};

@@ -131,6 +131,12 @@ function obtenerIconoEjercicio(
 
   }
 
+  if (ejercicio === "sentadilla-frontal") {
+
+    return "⇊";
+
+  }
+
   return "↑";
 
 }
@@ -170,6 +176,12 @@ function obtenerDescripcionEjercicio(
   if (ejercicio === "elevaciones-laterales") {
 
     return "Altura y simetría de los brazos";
+
+  }
+
+  if (ejercicio === "sentadilla-frontal") {
+
+    return "Rodillas alineadas (valgo)";
 
   }
 
