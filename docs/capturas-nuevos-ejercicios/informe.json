@@ -1,0 +1,124 @@
+{
+  "flexiones": {
+    "selectorLadoVisible": true,
+    "instrucciones": [],
+    "camaraTexto": "ANÁLISIS EN TIEMPO REAL\nFeedback actual\nREPETICIONES\n0\nMOVIMIENTO\nSeguimiento perdido. Muestra el brazo y vuelve arriba en plancha.\nTécnica\nDetección\n\nFaltan puntos necesarios: revisa el encuadre\n\nFinalizar análisis\nSESIÓN\nResumen\nAnalizadas\n0\nCorrectas\n0\nTécnica correcta\n0%\nDETALLE\nHistorial\n\nCompleta un ciclo de movimiento para empezar a generar el historial.",
+    "ariaCamara": "- text: Análisis en tiempo real\n- heading \"Feedback actual\" [level=2]\n- text: Repeticiones\n- strong: \"0\"\n- text: Movimiento\n- strong: Seguimiento perdido. Muestra el brazo y vuelve arriba en plancha.\n- heading \"Técnica\" [level=3]\n- strong: Detección\n- paragraph: \"Faltan puntos necesarios: revisa el encuadre\"\n- button \"Finalizar análisis\"\n- text: Sesión\n- heading \"Resumen\" [level=2]\n- text: Analizadas\n- strong: \"0\"\n- text: Correctas\n- strong: \"0\"\n- text: Técnica correcta\n- strong: 0%\n- text: Detalle\n- heading \"Historial\" [level=2]\n- paragraph: Completa un ciclo de movimiento para empezar a generar el historial.",
+    "videoTexto": "ANÁLISIS DE VÍDEO\nFeedback actual\nREPETICIONES\n0\nFase\narriba\nÁngulo del codo\n145°\nHombro-cadera-tobillo\n174°\nMOVIMIENTO\nColócate en plancha de lado a la cámara\nTécnica\nCadera\n\nCuerpo alineado\n\nDetección\n\nPuntos detectados correctamente\n\nSESIÓN\nResumen\nAnalizadas\n0\nCorrectas\n0\nTécnica correcta\n0%\nDETALLE\nHistorial\n\nCompleta un ciclo de movimiento para empezar a generar el historial.",
+    "ariaVideo": "- paragraph:\n  - strong: \"Vídeo:\"\n  - text: tutorial-prueba.mp4\n- text: Análisis de vídeo\n- heading \"Feedback actual\" [level=2]\n- text: Repeticiones\n- strong: \"0\"\n- text: Fase\n- strong: arriba\n- text: Ángulo del codo\n- strong: 159°\n- text: Hombro-cadera-tobillo\n- strong: —\n- text: Movimiento\n- strong: Colócate en plancha de lado a la cámara\n- heading \"Técnica\" [level=3]\n- strong: Cadera\n- paragraph: Muestra la cadera y el tobillo de lado\n- strong: Detección\n- paragraph: Puntos detectados correctamente\n- text: Sesión\n- heading \"Resumen\" [level=2]\n- text: Analizadas\n- strong: \"0\"\n- text: Correctas\n- strong: \"0\"\n- text: Técnica correcta\n- strong: 0%\n- text: Detalle\n- heading \"Historial\" [level=2]\n- paragraph: Completa un ciclo de movimiento para empezar a generar el historial.",
+    "botonesSinNombre": 0,
+    "erroresConsola": [
+      "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.",
+      "INFO: Created TensorFlow Lite XNNPACK delegate for CPU."
+    ],
+    "avisosConsola": [
+      "W1216 10:59:06.304000 2119184 gl_context.cc:1136] OpenGL error checking is disabled",
+      "W1216 10:59:06.396999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "W1216 10:59:06.420000 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "[.WebGL-0x3dfc00c9a800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x3dfc00c9a800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x3dfc00c9a800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x3dfc00c9a800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x3dfc00c9a800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x3dfc00c9a800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x3dfc00c9a800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size."
+    ]
+  },
+  "zancada": {
+    "selectorLadoVisible": true,
+    "instrucciones": [],
+    "camaraTexto": "ANÁLISIS EN TIEMPO REAL\nFeedback actual\nREPETICIONES\n0\nMOVIMIENTO\nSeguimiento perdido. Muestra la pierna delantera y ponte de pie.\nTécnica\nDetección\n\nFaltan puntos necesarios: revisa el encuadre\n\nFinalizar análisis\nSESIÓN\nResumen\nAnalizadas\n0\nCorrectas\n0\nTécnica correcta\n0%\nDETALLE\nHistorial\n\nCompleta un ciclo de movimiento para empezar a generar el historial.",
+    "ariaCamara": "- text: Análisis en tiempo real\n- heading \"Feedback actual\" [level=2]\n- text: Repeticiones\n- strong: \"0\"\n- text: Movimiento\n- strong: Seguimiento perdido. Muestra la pierna delantera y ponte de pie.\n- heading \"Técnica\" [level=3]\n- strong: Detección\n- paragraph: \"Faltan puntos necesarios: revisa el encuadre\"\n- button \"Finalizar análisis\"\n- text: Sesión\n- heading \"Resumen\" [level=2]\n- text: Analizadas\n- strong: \"0\"\n- text: Correctas\n- strong: \"0\"\n- text: Técnica correcta\n- strong: 0%\n- text: Detalle\n- heading \"Historial\" [level=2]\n- paragraph: Completa un ciclo de movimiento para empezar a generar el historial.",
+    "videoTexto": "ANÁLISIS DE VÍDEO\nFeedback actual\nREPETICIONES\n0\nFase\narriba\nRodilla delantera\n172°\nInclinación del tronco\n3°\nMOVIMIENTO\nBaja flexionando la rodilla delantera\nTécnica\nTronco\n\nTronco vertical\n\nDetección\n\nPuntos detectados correctamente\n\nSESIÓN\nResumen\nAnalizadas\n0\nCorrectas\n0\nTécnica correcta\n0%\nDETALLE\nHistorial\n\nCompleta un ciclo de movimiento para empezar a generar el historial.",
+    "ariaVideo": "- paragraph:\n  - strong: \"Vídeo:\"\n  - text: tutorial-prueba.mp4\n- text: Análisis de vídeo\n- heading \"Feedback actual\" [level=2]\n- text: Repeticiones\n- strong: \"0\"\n- text: Fase\n- strong: arriba\n- text: Rodilla delantera\n- strong: 165°\n- text: Inclinación del tronco\n- strong: 10°\n- text: Movimiento\n- strong: Seguimiento perdido. Muestra la pierna delantera y ponte de pie.\n- heading \"Técnica\" [level=3]\n- strong: Tronco\n- paragraph: Tronco vertical\n- strong: Detección\n- paragraph: Faltan puntos necesarios en este fotograma\n- text: Sesión\n- heading \"Resumen\" [level=2]\n- text: Analizadas\n- strong: \"0\"\n- text: Correctas\n- strong: \"0\"\n- text: Técnica correcta\n- strong: 0%\n- text: Detalle\n- heading \"Historial\" [level=2]\n- paragraph: Completa un ciclo de movimiento para empezar a generar el historial.",
+    "botonesSinNombre": 0,
+    "erroresConsola": [
+      "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.",
+      "INFO: Created TensorFlow Lite XNNPACK delegate for CPU."
+    ],
+    "avisosConsola": [
+      "W1216 10:59:33.369999 2119184 gl_context.cc:1136] OpenGL error checking is disabled",
+      "W1216 10:59:33.455000 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "W1216 10:59:33.476999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "[.WebGL-0x588c0349de00] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x588c0349de00] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x588c0349de00] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x588c0349de00] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x588c0349de00] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x588c0349de00] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x588c0349de00] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size."
+    ]
+  },
+  "elevaciones-laterales": {
+    "selectorLadoVisible": false,
+    "instrucciones": [],
+    "camaraTexto": "ANÁLISIS EN TIEMPO REAL\nFeedback actual\nREPETICIONES\n0\nMOVIMIENTO\nSeguimiento perdido. Muestra los dos brazos y bájalos.\nTécnica\nDetección\n\nFaltan puntos necesarios: revisa el encuadre\n\nFinalizar análisis\nSESIÓN\nResumen\nAnalizadas\n0\nCorrectas\n0\nTécnica correcta\n0%\nDETALLE\nHistorial\n\nCompleta un ciclo de movimiento para empezar a generar el historial.",
+    "ariaCamara": "- text: Análisis en tiempo real\n- heading \"Feedback actual\" [level=2]\n- text: Repeticiones\n- strong: \"0\"\n- text: Movimiento\n- strong: Seguimiento perdido. Muestra los dos brazos y bájalos.\n- heading \"Técnica\" [level=3]\n- strong: Detección\n- paragraph: \"Faltan puntos necesarios: revisa el encuadre\"\n- button \"Finalizar análisis\"\n- text: Sesión\n- heading \"Resumen\" [level=2]\n- text: Analizadas\n- strong: \"0\"\n- text: Correctas\n- strong: \"0\"\n- text: Técnica correcta\n- strong: 0%\n- text: Detalle\n- heading \"Historial\" [level=2]\n- paragraph: Completa un ciclo de movimiento para empezar a generar el historial.",
+    "videoTexto": "ANÁLISIS DE VÍDEO\nFeedback actual\nREPETICIONES\n0\nFase\nabajo\nBrazo izquierdo\n9°\nBrazo derecho\n16°\nDiferencia\n7°\nMOVIMIENTO\nSeguimiento perdido. Muestra los dos brazos y bájalos.\nTécnica\nAltura\n\nAltura correcta\n\nSimetría\n\nMovimiento simétrico\n\nDetección\n\nFaltan puntos necesarios en este fotograma\n\nSESIÓN\nResumen\nAnalizadas\n0\nCorrectas\n0\nTécnica correcta\n0%\nDETALLE\nHistorial\n\nCompleta un ciclo de movimiento para empezar a generar el historial.",
+    "ariaVideo": "- paragraph:\n  - strong: \"Vídeo:\"\n  - text: tutorial-prueba.mp4\n- text: Análisis de vídeo\n- heading \"Feedback actual\" [level=2]\n- text: Repeticiones\n- strong: \"0\"\n- text: Fase\n- strong: abajo\n- text: Brazo izquierdo\n- strong: 9°\n- text: Brazo derecho\n- strong: 16°\n- text: Diferencia\n- strong: 7°\n- text: Movimiento\n- strong: Seguimiento perdido. Muestra los dos brazos y bájalos.\n- heading \"Técnica\" [level=3]\n- strong: Altura\n- paragraph: Altura correcta\n- strong: Simetría\n- paragraph: Movimiento simétrico\n- strong: Detección\n- paragraph: Faltan puntos necesarios en este fotograma\n- text: Sesión\n- heading \"Resumen\" [level=2]\n- text: Analizadas\n- strong: \"0\"\n- text: Correctas\n- strong: \"0\"\n- text: Técnica correcta\n- strong: 0%\n- text: Detalle\n- heading \"Historial\" [level=2]\n- paragraph: Completa un ciclo de movimiento para empezar a generar el historial.",
+    "botonesSinNombre": 0,
+    "erroresConsola": [
+      "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.",
+      "INFO: Created TensorFlow Lite XNNPACK delegate for CPU."
+    ],
+    "avisosConsola": [
+      "W1216 11:00:00.803000 2119184 gl_context.cc:1136] OpenGL error checking is disabled",
+      "W1216 11:00:00.888999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "W1216 11:00:00.911000 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "[.WebGL-0x797403a50800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x797403a50800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x797403a50800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x797403a50800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x797403a50800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x797403a50800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x797403a50800] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size."
+    ]
+  },
+  "sentadilla-frontal": {
+    "selectorLadoVisible": false,
+    "instrucciones": [],
+    "camaraTexto": "ANÁLISIS EN TIEMPO REAL\nFeedback actual\nREPETICIONES\n0\nMOVIMIENTO\nSeguimiento perdido. Muestra las dos piernas y ponte de pie.\nTécnica\nDetección\n\nFaltan puntos necesarios: revisa el encuadre\n\nFinalizar análisis\nSESIÓN\nResumen\nAnalizadas\n0\nCorrectas\n0\nTécnica correcta\n0%\nDETALLE\nHistorial\n\nCompleta un ciclo de movimiento para empezar a generar el historial.",
+    "ariaCamara": "- text: Análisis en tiempo real\n- heading \"Feedback actual\" [level=2]\n- text: Repeticiones\n- strong: \"0\"\n- text: Movimiento\n- strong: Seguimiento perdido. Muestra las dos piernas y ponte de pie.\n- heading \"Técnica\" [level=3]\n- strong: Detección\n- paragraph: \"Faltan puntos necesarios: revisa el encuadre\"\n- button \"Finalizar análisis\"\n- text: Sesión\n- heading \"Resumen\" [level=2]\n- text: Analizadas\n- strong: \"0\"\n- text: Correctas\n- strong: \"0\"\n- text: Técnica correcta\n- strong: 0%\n- text: Detalle\n- heading \"Historial\" [level=2]\n- paragraph: Completa un ciclo de movimiento para empezar a generar el historial.",
+    "videoTexto": "ANÁLISIS DE VÍDEO\nFeedback actual\nREPETICIONES\n0\nMOVIMIENTO\nSeguimiento perdido. Muestra las dos piernas y ponte de pie.\nTécnica\nDetección\n\nFaltan puntos necesarios en este fotograma\n\nSESIÓN\nResumen\nAnalizadas\n0\nCorrectas\n0\nTécnica correcta\n0%\nDETALLE\nHistorial\n\nCompleta un ciclo de movimiento para empezar a generar el historial.",
+    "ariaVideo": "- paragraph:\n  - strong: \"Vídeo:\"\n  - text: tutorial-prueba.mp4\n- text: Análisis de vídeo\n- heading \"Feedback actual\" [level=2]\n- text: Repeticiones\n- strong: \"0\"\n- text: Movimiento\n- strong: Seguimiento perdido. Muestra las dos piernas y ponte de pie.\n- heading \"Técnica\" [level=3]\n- strong: Detección\n- paragraph: Faltan puntos necesarios en este fotograma\n- text: Sesión\n- heading \"Resumen\" [level=2]\n- text: Analizadas\n- strong: \"0\"\n- text: Correctas\n- strong: \"0\"\n- text: Técnica correcta\n- strong: 0%\n- text: Detalle\n- heading \"Historial\" [level=2]\n- paragraph: Completa un ciclo de movimiento para empezar a generar el historial.",
+    "botonesSinNombre": 0,
+    "erroresConsola": [
+      "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.",
+      "INFO: Created TensorFlow Lite XNNPACK delegate for CPU."
+    ],
+    "avisosConsola": [
+      "W1216 11:00:28.344000 2119184 gl_context.cc:1136] OpenGL error checking is disabled",
+      "W1216 11:00:28.428999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "W1216 11:00:28.452999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "[.WebGL-0x712404288000] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x712404288000] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x712404288000] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x712404288000] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x712404288000] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x712404288000] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size.",
+      "[.WebGL-0x712404288000] GL_INVALID_FRAMEBUFFER_OPERATION: glReadPixelsRobustANGLE: Framebuffer is incomplete: Attachment has zero size."
+    ]
+  },
+  "curl-regresion": {
+    "selectorLadoVisible": true,
+    "instrucciones": [],
+    "camaraTexto": "ANÁLISIS EN TIEMPO REAL\nFeedback actual\nREPETICIONES\n0\nFase\nabajo\nÁngulo del codo\n0°\nMOVIMIENTO\nSeguimiento perdido. Extiende el brazo para reanudar.\nTécnica\nCodo\n\nExtiende el brazo para calibrar el codo\n\n--\nTronco\n\nExtiende el brazo para calibrar el tronco\n\n--\nLímite codo: 25%\nLímite tronco: 13%\nFinalizar análisis\nSESIÓN\nResumen\nAnalizadas\n0\nCorrectas\n0\nTécnica correcta\n0%\nErrores de codo\n0\nBalanceo tronco\n0\nRango incompleto\n0\nRecorridos completos\n0\nEvaluación parcial\n0\nDETALLE\nHistorial\n\nCompleta un ciclo de movimiento para empezar a generar el historial.",
+    "ariaCamara": "- text: Análisis en tiempo real\n- heading \"Feedback actual\" [level=2]\n- text: Repeticiones\n- strong: \"0\"\n- text: Fase\n- strong: abajo\n- text: Ángulo del codo\n- strong: 0°\n- text: Movimiento\n- strong: Seguimiento perdido. Extiende el brazo para reanudar.\n- heading \"Técnica\" [level=3]\n- strong: Codo\n- paragraph: Extiende el brazo para calibrar el codo\n- text: \"--\"\n- strong: Tronco\n- paragraph: Extiende el brazo para calibrar el tronco\n- text: \"-- Límite codo: 25% Límite tronco: 13%\"\n- button \"Finalizar análisis\"\n- text: Sesión\n- heading \"Resumen\" [level=2]\n- text: Analizadas\n- strong: \"0\"\n- text: Correctas\n- strong: \"0\"\n- text: Técnica correcta\n- strong: 0%\n- text: Errores de codo\n- strong: \"0\"\n- text: Balanceo tronco\n- strong: \"0\"\n- text: Rango incompleto\n- strong: \"0\"\n- text: Recorridos completos\n- strong: \"0\"\n- text: Evaluación parcial\n- strong: \"0\"\n- text: Detalle\n- heading \"Historial\" [level=2]\n- paragraph: Completa un ciclo de movimiento para empezar a generar el historial.",
+    "videoTexto": "ANÁLISIS DE VÍDEO\nFeedback actual\nREPETICIONES\n3\nFase\nabajo\nÁngulo del codo\n149°\nMOVIMIENTO\nCorrecta\nTécnica\nCodo\n\nCodo estable\n\n8 %\nTronco\n\nTronco estable\n\n1 %\nLímite codo: 30%\nLímite tronco: 16%\nSESIÓN\nResumen\nAnalizadas\n3\nCorrectas\n3\nTécnica correcta\n100%\nErrores de codo\n0\nBalanceo tronco\n0\nRango incompleto\n0\nRecorridos completos\n3\nEvaluación parcial\n0\nError principal\nNinguno destacado\nDETALLE\nHistorial\nIntento 1\nCorrecta\n\nRecorrido completo · Contador: 1\n\nIntento 2\nCorrecta\n\nRecorrido completo · Contador: 2\n\nIntento 3\nCorrecta\n\nRecorrido completo · Contador: 3",
+    "ariaVideo": "- paragraph:\n  - strong: \"Vídeo:\"\n  - text: tutorial-prueba.mp4\n- text: Análisis de vídeo\n- heading \"Feedback actual\" [level=2]\n- text: Repeticiones\n- strong: \"3\"\n- text: Fase\n- strong: abajo\n- text: Ángulo del codo\n- strong: 161°\n- text: Movimiento\n- strong: Brazo extendido\n- heading \"Técnica\" [level=3]\n- strong: Codo\n- paragraph: Codo estable\n- text: 0 %\n- strong: Tronco\n- paragraph: Tronco estable\n- text: \"0 % Límite codo: 30% Límite tronco: 16% Sesión\"\n- heading \"Resumen\" [level=2]\n- text: Analizadas\n- strong: \"3\"\n- text: Correctas\n- strong: \"3\"\n- text: Técnica correcta\n- strong: 100%\n- text: Errores de codo\n- strong: \"0\"\n- text: Balanceo tronco\n- strong: \"0\"\n- text: Rango incompleto\n- strong: \"0\"\n- text: Recorridos completos\n- strong: \"3\"\n- text: Evaluación parcial\n- strong: \"0\"\n- text: Error principal\n- strong: Ninguno destacado\n- text: Detalle\n- heading \"Historial\" [level=2]\n- text: Intento 1\n- strong: Correcta\n- paragraph: \"Recorrido completo · Contador: 1\"\n- text: Intento 2\n- strong: Correcta\n- paragraph: \"Recorrido completo · Contador: 2\"\n- text: Intento 3\n- strong: Correcta\n- paragraph: \"Recorrido completo · Contador: 3\"",
+    "botonesSinNombre": 0,
+    "erroresConsola": [
+      "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.",
+      "INFO: Created TensorFlow Lite XNNPACK delegate for CPU."
+    ],
+    "avisosConsola": [
+      "W1216 11:00:56.035000 2119184 gl_context.cc:1136] OpenGL error checking is disabled",
+      "W1216 11:00:56.123000 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "W1216 11:00:56.145999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "W1216 11:01:10.504999 2119184 gl_context.cc:1136] OpenGL error checking is disabled",
+      "W1216 11:01:10.660999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "W1216 11:01:10.687000 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+      "W1216 11:01:10.816999 2119184 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
+    ]
+  }
+}
