@@ -364,3 +364,12 @@ export const LANDMARKS_HIP_THRUST = {
   izquierdo: { hombro: 11, cadera: 23, rodilla: 25, tobillo: 27 },
   derecho: { hombro: 12, cadera: 24, rodilla: 26, tobillo: 28 }
 };
+
+
+// ==================================================
+// STEP-UP (vista lateral, pierna del cajón)
+// ==================================================
+// Mismos puntos que la sentadilla búlgara: hombro (opcional), cadera, rodilla y tobillo del lado elegido.
+// ==================================================
+
+export const LANDMARKS_STEP_UP = LANDMARKS_SENTADILLA_BULGARA;

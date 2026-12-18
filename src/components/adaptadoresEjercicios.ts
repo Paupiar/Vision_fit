@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_STEP_UP } from '../ejercicios/stepUp';
+import { LANDMARKS_STEP_UP } from '../ejercicios/landmarks';
 import { DEFINICION_HIP_THRUST } from '../ejercicios/hipThrust';
 import { LANDMARKS_HIP_THRUST } from '../ejercicios/landmarks';
 import { DEFINICION_PESO_MUERTO_RUMANO } from '../ejercicios/pesoMuertoRumano';
@@ -537,6 +539,20 @@ const ADAPTADOR_HIP_THRUST = adaptadorDesdeDefinicion(DEFINICION_HIP_THRUST, {
   mensajeInicial: 'Colócate de lado y muestra del hombro al pie',
 });
 
+// STEP-UP (lateral, pierna del cajón)
+const ADAPTADOR_STEP_UP = adaptadorDesdeDefinicion(DEFINICION_STEP_UP, {
+  nombre: 'step-up', puntos: lado => LANDMARKS_STEP_UP[lado],
+  obligatorios: ['cadera', 'rodilla', 'tobillo'],
+  conexiones: [['hombro', 'cadera'], ['cadera', 'rodilla'], ['rodilla', 'tobillo']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis del step-up.',
+  instrucciones: ['Coloca la cámara de lado, a la altura del cajón, a unos 2-3 metros.',
+    'La pierna del cajón debe mirar a la cámara: hombro, cadera, rodilla y tobillo visibles.',
+    'Apoya el pie en el cajón y mantenlo ahí durante la serie.'],
+  valorDetalle: lado => `Pierna ${lado}`,
+  mensajeCuentaAtras: 'Apoya el pie en el cajón. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra la pierna del cajón',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -556,6 +572,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'sentadilla-bulgara': ADAPTADOR_SENTADILLA_BULGARA,
   'peso-muerto-rumano': ADAPTADOR_PESO_MUERTO_RUMANO,
   'hip-thrust': ADAPTADOR_HIP_THRUST,
+  'step-up': ADAPTADOR_STEP_UP,
 };
 
 // ==================================================

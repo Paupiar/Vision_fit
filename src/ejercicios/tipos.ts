@@ -43,7 +43,8 @@ export type EjercicioId =
   "jalon-pecho" |
   "sentadilla-bulgara" |
   "peso-muerto-rumano" |
-  "hip-thrust";
+  "hip-thrust" |
+  "step-up";
 
 
 // --------------------------------------------------
@@ -552,6 +553,29 @@ export const EJERCICIOS:
 
       icono: "🍑",
       descripcion: "Cadera de lado; colocación de pies",
+      usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // STEP-UP (piernas). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "step-up",
+
+      grupo:
+        "piernas",
+
+      nombre:
+        "Step-up",
+
+      icono: "📦",
+      descripcion: "Rodilla de lado; tronco",
       usaLado: true,
 
       disponible:

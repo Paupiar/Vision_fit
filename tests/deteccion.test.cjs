@@ -973,3 +973,17 @@ test('hip thrust: de pie (tronco vertical) no cuenta', () => {
   ejecutarSecuencia(d, e, construirHipThrust, [115, 145, 160, 175, 160, 145, 115].map(v => [v, { dePie: true }]));
   assert.equal(e.historial.length, 0);
 });
+
+// ---------- PIERNAS 4: STEP-UP (lateral, pierna apoyada en el cajón) ----------
+// Misma geometría que la sentadilla búlgara: cadera, rodilla, tobillo según el ángulo y hombro con `tronco`.
+const stepUp = cargarPerezoso('../.test-build/ejercicios/stepUp.js');
+pruebasEjercicio('step-up', () => stepUp.DEFINICION_STEP_UP, construirBulgara, {
+  id: 'step-up', grupo: 'piernas',
+  completa: [95, 130, 150, 170, 150, 130, 95],
+  parcial: [95, 130, 145, 150, 145, 130, 95],
+  avisos: [
+    { id: 'tronco', activa: [95, [130, { tronco: 40 }], [150, { tronco: 40 }], [170, { tronco: 40 }], 150, 130, 95],
+      noActiva: [95, [130, { tronco: 40 }], [150, { tronco: 40 }], [170, { tronco: 25 }], 150, 130, 95],
+      noEvaluado: [95, 130, [150, { hombro: false }], 170, 150, 130, 95] },
+  ],
+});

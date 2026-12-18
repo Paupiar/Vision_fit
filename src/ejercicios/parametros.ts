@@ -203,3 +203,12 @@ export const PARAMETROS_HIP_THRUST = {
   conteo: { reposo: 130, inicio: 140, objetivo: 165, excursionMinima: 25, framesMovimientoMinimos: 3 },
   inclinacionMinimaTronco: 45, desviacionMaximaRodilla: 25, framesErrorConsecutivos: 3,
 };
+// STEP-UP (lateral, rodilla de la pierna del cajón, sube). A calibrar:
+// - conteo: reposo <= 110 (pie en el cajón, rodilla flexionada), inicio >= 125, objetivo >= 160; excursión mínima 25º
+//   (dependen de la altura del cajón)
+// - inclinacionMaximaTronco 30: inclinación hombro-cadera máxima
+// - framesErrorConsecutivos 3: persistencia del aviso
+export const PARAMETROS_STEP_UP = {
+  conteo: { reposo: 110, inicio: 125, objetivo: 160, excursionMinima: 25, framesMovimientoMinimos: 3 },
+  inclinacionMaximaTronco: 30, framesErrorConsecutivos: 3,
+};
