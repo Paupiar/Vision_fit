@@ -29,3 +29,7 @@ data/
 *.mov
 *.avi
 .test-build/
+
+_audio_clase/
+_audio_presentacion/
+docs/capturas-nuevos-ejercicios/
