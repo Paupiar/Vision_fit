@@ -15,7 +15,9 @@
 //     · alcance: error si NUNCA cumple la condición durante el intento (como "la barbilla pasa la barra").
 // - Si una regla no se puede medir (falta un punto opcional), queda "no evaluada": ni error ni correcta.
 // Los ejercicios originales (curl, sentadilla, press) y los cuatro anteriores NO usan este motor.
-import { depurarIntento, errorPrincipal } from './registro';
+import { angulo, depurarIntento, errorPrincipal, puntoValido } from './registro';
+// Se reutiliza la medida del tronco de la sentadilla (sin modificarla).
+import { calcularInclinacionTronco } from './sentadilla';
 import type { PuntoAnalisis, RegistroIntento } from './registro';
 import type { EjercicioId } from './tipos';
 
@@ -197,8 +199,11 @@ export function analizarEjercicio(d: DefinicionEjercicio, e: EstadoEjercicio, p:
     if (enObjetivo && e.fase === 'moviendo') e.fase = 'objetivo';
     for (const r of d.reglas) actualizarRegla(r, e.reglas[r.id], valores[r.id]);
     // 7) VUELVE AL REPOSO: se cierra el intento, o se descarta como ruido si apenas hubo movimiento.
+    //    Con menos de 3 fotogramas de movimiento siempre es ruido, aunque toque el objetivo (una repetición
+    //    entera en 66 ms es imposible: suele ser un salto de MediaPipe).
     if (enReposo) {
-      if (e.fase === 'objetivo' || (Math.abs(U.reposo - e.extremo) >= U.excursionMinima && e.framesMovimiento >= U.framesMovimientoMinimos)) {
+      const suficiente = e.framesMovimiento >= U.framesMovimientoMinimos;
+      if (suficiente && (e.fase === 'objetivo' || Math.abs(U.reposo - e.extremo) >= U.excursionMinima)) {
         const r = cerrarIntento(d, e); repeticionSumada = r.recorridoCompleto; intentoFinalizado = true;
       } else {
         limpiarIntento(d, e);
@@ -238,4 +243,27 @@ export function direccion(a: PuntoAnalisis, b: PuntoAnalisis): number {
 export function diferenciaDireccion(a: number, b: number): number {
   const d = Math.abs(a - b) % 360;
   return d > 180 ? 360 - d : d;
+}
+// ¿Son válidos (visibles y con coordenadas reales) todos estos puntos?
+export function puntosValidos(p: PuntosEjercicio, ...nombres: string[]): boolean {
+  return nombres.every(n => puntoValido(p[n]));
+}
+// Ángulo en el vértice b a partir de los nombres de tres puntos; NaN si falta alguno.
+export function anguloPuntos(p: PuntosEjercicio, a: string, b: string, c: string): number {
+  const A = p[a], B = p[b], C = p[c];
+  return puntoValido(A) && puntoValido(B) && puntoValido(C) ? angulo(A, B, C) : NaN;
+}
+// Convierte una medida en "opcional": null si no se puede medir.
+export function opcional(v: number): number | null {
+  return Number.isFinite(v) ? v : null;
+}
+// Inclinación del tronco (hombro-cadera) respecto a la vertical, igual que en la sentadilla; null si falta un punto.
+export function inclinacionTronco(p: PuntosEjercicio, hombro = 'hombro', cadera = 'cadera'): number | null {
+  const H = p[hombro], C = p[cadera];
+  return puntoValido(H) && puntoValido(C) ? opcional(calcularInclinacionTronco(H, C)) : null;
+}
+// Dirección del segmento entre dos puntos por nombre; null si falta alguno.
+export function direccionPuntos(p: PuntosEjercicio, a: string, b: string): number | null {
+  const A = p[a], B = p[b];
+  return puntoValido(A) && puntoValido(B) ? direccion(A, B) : null;
 }
