@@ -42,7 +42,8 @@ export type EjercicioId =
   "remo-invertido" |
   "jalon-pecho" |
   "sentadilla-bulgara" |
-  "peso-muerto-rumano";
+  "peso-muerto-rumano" |
+  "hip-thrust";
 
 
 // --------------------------------------------------
@@ -528,6 +529,29 @@ export const EJERCICIOS:
 
       icono: "🏋️",
       descripcion: "Cadera de lado; rodillas y barra",
+      usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // HIP THRUST (piernas). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "hip-thrust",
+
+      grupo:
+        "piernas",
+
+      nombre:
+        "Hip thrust",
+
+      icono: "🍑",
+      descripcion: "Cadera de lado; colocación de pies",
       usaLado: true,
 
       disponible:

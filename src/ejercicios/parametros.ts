@@ -194,3 +194,12 @@ export const PARAMETROS_PESO_MUERTO_RUMANO = {
   conteo: { reposo: 160, inicio: 150, objetivo: 115, excursionMinima: 25, framesMovimientoMinimos: 3 },
   anguloMinimoRodilla: 140, separacionMaximaBarra: 0.5, framesErrorConsecutivos: 3,
 };
+// HIP THRUST (lateral, ángulo de la cadera hombro-cadera-rodilla, sube). A calibrar:
+// - conteo: reposo <= 130 (cadera abajo), inicio >= 140, objetivo >= 165 (casi alineado); excursión mínima 25º
+// - inclinacionMinimaTronco 45: postura para empezar (espalda apoyada, tronco lejos de la vertical)
+// - desviacionMaximaRodilla 25: la rodilla debería quedar cerca de 90º
+// - framesErrorConsecutivos 3: persistencia del aviso
+export const PARAMETROS_HIP_THRUST = {
+  conteo: { reposo: 130, inicio: 140, objetivo: 165, excursionMinima: 25, framesMovimientoMinimos: 3 },
+  inclinacionMinimaTronco: 45, desviacionMaximaRodilla: 25, framesErrorConsecutivos: 3,
+};

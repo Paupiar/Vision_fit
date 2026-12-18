@@ -948,3 +948,28 @@ pruebasEjercicio('peso muerto rumano', () => rumano.DEFINICION_PESO_MUERTO_RUMAN
       noEvaluado: [175, 145, [125, { muneca: false }], 105, 125, 145, 175] },
   ],
 });
+
+// ---------- PIERNAS 3: HIP THRUST (lateral, espalda apoyada en un banco) ----------
+// Cadera en (0,0), hombro fijo con el tronco casi horizontal, rodilla colocada para que hombro-cadera-rodilla = a
+// y tobillo según el ángulo de la rodilla (`rodilla`, 90 por defecto). `dePie` pone el tronco vertical.
+const hipThrust = cargarPerezoso('../.test-build/ejercicios/hipThrust.js');
+function construirHipThrust(a, { rodilla = 90, tobillo = true, dePie = false, perdida = false }) {
+  const c = punto(0, 0), h = dePie ? punto(0, -100) : punto(-100, -30), r = tercerPunto(h, c, a);
+  return { hombro: h, cadera: c, rodilla: { ...r, visibility: perdida ? 0.5 : 1 },
+    tobillo: tobillo ? tercerPunto(c, r, rodilla) : null };
+}
+pruebasEjercicio('hip thrust', () => hipThrust.DEFINICION_HIP_THRUST, construirHipThrust, {
+  id: 'hip-thrust', grupo: 'piernas',
+  completa: [115, 145, 160, 175, 160, 145, 115],
+  parcial: [115, 145, 155, 160, 155, 145, 115],
+  avisos: [
+    { id: 'rodilla', activa: [115, [145, { rodilla: 130 }], [160, { rodilla: 130 }], [175, { rodilla: 130 }], 160, 145, 115],
+      noActiva: [115, [145, { rodilla: 130 }], [160, { rodilla: 130 }], [175, { rodilla: 110 }], 160, 145, 115],
+      noEvaluado: [115, 145, [160, { tobillo: false }], 175, 160, 145, 115] },
+  ],
+});
+test('hip thrust: de pie (tronco vertical) no cuenta', () => {
+  const d = hipThrust.DEFINICION_HIP_THRUST, e = motor.crearEstadoEjercicio(d);
+  ejecutarSecuencia(d, e, construirHipThrust, [115, 145, 160, 175, 160, 145, 115].map(v => [v, { dePie: true }]));
+  assert.equal(e.historial.length, 0);
+});

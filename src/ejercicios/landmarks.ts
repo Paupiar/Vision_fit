@@ -351,3 +351,16 @@ export const LANDMARKS_PESO_MUERTO_RUMANO = {
   izquierdo: { hombro: 11, muneca: 15, cadera: 23, rodilla: 25, tobillo: 27 },
   derecho: { hombro: 12, muneca: 16, cadera: 24, rodilla: 26, tobillo: 28 }
 };
+
+
+// ==================================================
+// HIP THRUST (vista lateral)
+// ==================================================
+// IZQUIERDO: 11 hombro, 23 cadera, 25 rodilla, 27 tobillo (opcional)
+// DERECHO:   12 hombro, 24 cadera, 26 rodilla, 28 tobillo (opcional)
+// ==================================================
+
+export const LANDMARKS_HIP_THRUST = {
+  izquierdo: { hombro: 11, cadera: 23, rodilla: 25, tobillo: 27 },
+  derecho: { hombro: 12, cadera: 24, rodilla: 26, tobillo: 28 }
+};

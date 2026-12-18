@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_HIP_THRUST } from '../ejercicios/hipThrust';
+import { LANDMARKS_HIP_THRUST } from '../ejercicios/landmarks';
 import { DEFINICION_PESO_MUERTO_RUMANO } from '../ejercicios/pesoMuertoRumano';
 import { LANDMARKS_PESO_MUERTO_RUMANO } from '../ejercicios/landmarks';
 import { DEFINICION_SENTADILLA_BULGARA } from '../ejercicios/sentadillaBulgara';
@@ -521,6 +523,20 @@ const ADAPTADOR_PESO_MUERTO_RUMANO = adaptadorDesdeDefinicion(DEFINICION_PESO_MU
   mensajeInicial: 'Colócate de lado y muestra el cuerpo entero',
 });
 
+// HIP THRUST (lateral)
+const ADAPTADOR_HIP_THRUST = adaptadorDesdeDefinicion(DEFINICION_HIP_THRUST, {
+  nombre: 'hip thrust', puntos: lado => LANDMARKS_HIP_THRUST[lado],
+  obligatorios: ['hombro', 'cadera', 'rodilla'],
+  conexiones: [['hombro', 'cadera'], ['cadera', 'rodilla'], ['rodilla', 'tobillo']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis del hip thrust.',
+  instrucciones: ['Coloca la cámara de lado, a la altura del banco, a unos 2 metros.',
+    'Encuadra del hombro al pie: hombro, cadera, rodilla y tobillo visibles.',
+    'Apoya la espalda alta en el banco y empieza con la cadera abajo.'],
+  valorDetalle: lado => `Lado ${lado}`,
+  mensajeCuentaAtras: 'Apoya la espalda en el banco con la cadera abajo. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra del hombro al pie',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -539,6 +555,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'jalon-pecho': ADAPTADOR_JALON_PECHO,
   'sentadilla-bulgara': ADAPTADOR_SENTADILLA_BULGARA,
   'peso-muerto-rumano': ADAPTADOR_PESO_MUERTO_RUMANO,
+  'hip-thrust': ADAPTADOR_HIP_THRUST,
 };
 
 // ==================================================
