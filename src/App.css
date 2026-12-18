@@ -1705,8 +1705,22 @@ main {
    ================================================== */
 
 /* Cada grupo: título con su nombre en inglés, descripción corta y su rejilla de botones. */
-.exercise-group + .exercise-group {
+/* Los ejercicios del grupo abierto aparecen debajo de los botones de grupo. */
+.exercise-group {
   margin-top: 22px;
+}
+
+/* En los botones de grupo la descripción puede ocupar dos líneas: así no ensancha la rejilla en móvil
+   ni se corta con puntos suspensivos. */
+.exercise-group-button .exercise-button-copy small {
+  white-space: normal;
+}
+
+/* Indicación mientras no hay grupo abierto. */
+.exercise-group-hint {
+  margin: 16px 0 0;
+  color: #b0b0a7;
+  font-size: 13px;
 }
 
 .exercise-group-heading {

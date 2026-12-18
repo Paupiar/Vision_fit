@@ -460,7 +460,7 @@ export const EJERCICIOS:
       nombre:
         "Remo invertido",
 
-      icono: "🪢",
+      icono: "🤸",
       descripcion: "Codo de lado; cuerpo recto",
       usaLado: true,
 

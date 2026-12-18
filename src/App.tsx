@@ -54,7 +54,9 @@ import {
 
 import type {
 
-  EjercicioId
+  EjercicioId,
+
+  GrupoEjercicioId
 
 } from "./ejercicios/tipos";
 
@@ -93,6 +95,9 @@ import type {
 const MOSTRAR_BOTON_METRICAS_RENDIMIENTO =
 
   false;
+
+// Icono decorativo de cada grupo de ejercicios.
+const ICONO_GRUPO: Record<GrupoEjercicioId, string> = { empuje: "💪", tiron: "🧗", piernas: "🦵" };
 
 // Icono y descripción corta de cada ejercicio para las tarjetas de la pantalla de inicio.
 function obtenerIconoEjercicio(
@@ -232,6 +237,13 @@ function App() {
       null
 
     );
+
+  // ==================================================
+  // GRUPO ABIERTO (EMPUJE / TIRÓN / PIERNAS)
+  // ==================================================
+  // Primero se elige el grupo y después aparecen sus ejercicios. null = ningún grupo abierto.
+  const [grupoAbierto, setGrupoAbierto] = useState<GrupoEjercicioId | null>(null);
+  const grupoActivo = GRUPOS_EJERCICIO.find(function (g) { return g.id === grupoAbierto; }) ?? null;
 
   // ==================================================
 
@@ -1149,35 +1161,82 @@ function App() {
 
           </div>
 
-          {/* Los ejercicios se agrupan por patrón de movimiento: empuje, tirón y piernas.
-              Cada grupo tiene su título (h3) y sus botones; role="group" lo anuncia a los lectores de pantalla. */}
-          {GRUPOS_EJERCICIO.map(function (grupo) {
+          {/* PASO 1: elegir el grupo (empuje, tirón o piernas). Cada botón despliega sus ejercicios debajo;
+              aria-expanded indica a los lectores de pantalla si el grupo está abierto. */}
+          <div className="exercise-buttons exercise-group-buttons">
 
-            return (
+            {GRUPOS_EJERCICIO.map(function (grupo) {
 
-              <div
-                key={grupo.id}
-                className="exercise-group"
-                role="group"
-                aria-labelledby={"grupo-" + grupo.id}
-              >
+              const abierto = grupo.id === grupoAbierto;
+              const cantidad = EJERCICIOS.filter(function (e) { return e.grupo === grupo.id; }).length;
 
-                <div className="exercise-group-heading">
+              return (
 
-                  <h3 id={"grupo-" + grupo.id}>
-                    {grupo.nombre}{" "}
-                    <span className="exercise-group-english">{grupo.nombreIngles}</span>
-                  </h3>
+                <button
+                  key={grupo.id}
+                  type="button"
+                  aria-expanded={abierto}
+                  aria-controls={"ejercicios-" + grupo.id}
+                  onClick={function () {
+                    // Al pulsar el grupo abierto se cierra; si no, se abre ese.
+                    setGrupoAbierto(abierto ? null : grupo.id);
+                  }}
+                  className={"exercise-button exercise-group-button" + (abierto ? " exercise-button-active" : "")}
+                >
 
-                  <p>{grupo.descripcion}</p>
+                  <span className="exercise-button-icon" aria-hidden="true">
+                    {ICONO_GRUPO[grupo.id]}
+                  </span>
 
-                </div>
+                  <span className="exercise-button-copy">
+                    <strong>
+                      {grupo.nombre}{" "}
+                      <span className="exercise-group-english">{grupo.nombreIngles}</span>
+                    </strong>
+                    <small>{cantidad} ejercicios · {grupo.descripcion}</small>
+                  </span>
+
+                  <span className="exercise-button-arrow" aria-hidden="true">
+                    {abierto ? "▲" : "▼"}
+                  </span>
+
+                </button>
+
+              );
+
+            })}
+
+          </div>
+
+          {/* PASO 2: ejercicios del grupo abierto. Hasta elegir un grupo se muestra una indicación. */}
+          {grupoActivo === null ? (
+
+            <p className="exercise-group-hint">
+              Elige empuje, tirón o piernas para ver sus ejercicios.
+            </p>
+
+          ) : (
+
+            <div
+              id={"ejercicios-" + grupoActivo.id}
+              className="exercise-group"
+              role="group"
+              aria-labelledby={"grupo-" + grupoActivo.id}
+            >
+
+              <div className="exercise-group-heading">
+                <h3 id={"grupo-" + grupoActivo.id}>
+                  {grupoActivo.nombre}{" "}
+                  <span className="exercise-group-english">{grupoActivo.nombreIngles}</span>
+                </h3>
+                <p>{grupoActivo.descripcion}</p>
+              </div>
 
           <div className="exercise-buttons">
 
             {EJERCICIOS.filter(function (ejercicio) {
 
-              return ejercicio.grupo === grupo.id;
+              return ejercicio.grupo === grupoActivo.id;
 
             }).map(
 
@@ -1296,11 +1355,9 @@ function App() {
 
           </div>
 
-              </div>
+            </div>
 
-            );
-
-          })}
+          )}
 
         </section>
 
