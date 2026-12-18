@@ -34,7 +34,8 @@ export type EjercicioId =
   "extension-triceps" |
   "elevaciones-frontales" |
   "patada-triceps" |
-  "fondos";
+  "fondos" |
+  "flexiones-pica";
 
 
 // --------------------------------------------------
@@ -336,6 +337,29 @@ export const EJERCICIOS:
 
       icono: "⥥",
       descripcion: "Bajada y tronco",
+      usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // FLEXIONES EN PICA (empuje). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "flexiones-pica",
+
+      grupo:
+        "empuje",
+
+      nombre:
+        "Flexiones en pica",
+
+      icono: "⋀",
+      descripcion: "Bajada con la cadera alta",
       usaLado: true,
 
       disponible:

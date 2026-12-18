@@ -252,3 +252,16 @@ export const LANDMARKS_FONDOS = {
   izquierdo: { hombro: 11, codo: 13, muneca: 15, cadera: 23 },
   derecho: { hombro: 12, codo: 14, muneca: 16, cadera: 24 }
 };
+
+
+// ==================================================
+// FLEXIONES EN PICA (vista lateral)
+// ==================================================
+// IZQUIERDO: 11 hombro, 13 codo, 15 muñeca, 23 cadera, 27 tobillo
+// DERECHO:   12 hombro, 14 codo, 16 muñeca, 24 cadera, 28 tobillo
+// ==================================================
+
+export const LANDMARKS_FLEXIONES_PICA = {
+  izquierdo: { hombro: 11, codo: 13, muneca: 15, cadera: 23, tobillo: 27 },
+  derecho: { hombro: 12, codo: 14, muneca: 16, cadera: 24, tobillo: 28 }
+};

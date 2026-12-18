@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_FLEXIONES_PICA } from '../ejercicios/flexionesPica';
+import { LANDMARKS_FLEXIONES_PICA } from '../ejercicios/landmarks';
 import { DEFINICION_FONDOS } from '../ejercicios/fondos';
 import { LANDMARKS_FONDOS } from '../ejercicios/landmarks';
 import { DEFINICION_PATADA_TRICEPS } from '../ejercicios/patadaTriceps';
@@ -389,6 +391,21 @@ const ADAPTADOR_FONDOS = adaptadorDesdeDefinicion(DEFINICION_FONDOS, {
   mensajeInicial: 'Colócate de lado y muestra el brazo y la cadera',
 });
 
+// FLEXIONES EN PICA (lateral)
+const ADAPTADOR_FLEXIONES_PICA = adaptadorDesdeDefinicion(DEFINICION_FLEXIONES_PICA, {
+  nombre: 'flexiones en pica', puntos: lado => LANDMARKS_FLEXIONES_PICA[lado],
+  obligatorios: ['hombro', 'codo', 'muneca'],
+  conexiones: [['hombro', 'codo'], ['codo', 'muneca'], ['hombro', 'cadera'], ['cadera', 'tobillo']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de las flexiones en pica.',
+  instrucciones: ['Coloca la cámara de lado, a la altura del suelo, a unos 2-3 metros.',
+    'El lado elegido debe mirar a la cámara: hombro, codo, muñeca, cadera y tobillo visibles.',
+    'Encuadra el cuerpo entero, de las manos a los pies.',
+    'Empieza en V, con la cadera alta y los brazos extendidos.'],
+  valorDetalle: lado => `Lado ${lado}`,
+  mensajeCuentaAtras: 'Ponte en V con los brazos extendidos. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra el cuerpo entero',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -399,6 +416,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'elevaciones-frontales': ADAPTADOR_ELEVACIONES_FRONTALES,
   'patada-triceps': ADAPTADOR_PATADA_TRICEPS,
   'fondos': ADAPTADOR_FONDOS,
+  'flexiones-pica': ADAPTADOR_FLEXIONES_PICA,
 };
 
 // ==================================================

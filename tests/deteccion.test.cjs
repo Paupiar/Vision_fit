@@ -777,3 +777,30 @@ pruebasEjercicio('fondos', () => fondos.DEFINICION_FONDOS, construirFondos, {
       noEvaluado: [165, 135, [110, { cadera: false }], 90, 110, 135, 165] },
   ],
 });
+
+// ---------- EMPUJE 5: FLEXIONES EN PICA (lateral, cadera alta en "V") ----------
+// Hombro en (0,0), codo debajo, muñeca según el ángulo del codo (por debajo del hombro), cadera arriba y atrás y
+// tobillo colocado para que hombro-cadera-tobillo = `cadera` (100º = pica). `invertir` refleja la figura en
+// vertical (manos por encima de los hombros: no es la postura de la pica).
+const pica = cargarPerezoso('../.test-build/ejercicios/flexionesPica.js');
+function construirPica(a, { cadera = 100, tobillo = true, perdida = false, invertir = false }) {
+  const h = punto(0, 0), c = punto(10, 50, perdida ? 0.5 : 1), cad = punto(-80, -60);
+  const p = { hombro: h, codo: c, muneca: tercerPunto(h, c, a), cadera: cad, tobillo: tobillo ? tercerPunto(h, cad, cadera) : null };
+  if (invertir) for (const k of Object.keys(p)) if (p[k]) p[k] = { ...p[k], y: -p[k].y };
+  return p;
+}
+pruebasEjercicio('flexiones en pica', () => pica.DEFINICION_FLEXIONES_PICA, construirPica, {
+  id: 'flexiones-pica', grupo: 'empuje',
+  completa: [170, 135, 110, 90, 110, 135, 170],
+  parcial: [170, 135, 115, 105, 115, 135, 170],
+  avisos: [
+    { id: 'cadera', activa: [170, [135, { cadera: 160 }], [110, { cadera: 160 }], [90, { cadera: 160 }], 110, 135, 170],
+      noActiva: [170, [135, { cadera: 160 }], [110, { cadera: 160 }], [90, { cadera: 130 }], 110, 135, 170],
+      noEvaluado: [170, 135, [110, { tobillo: false }], 90, 110, 135, 170] },
+  ],
+});
+test('flexiones en pica: con las manos por encima de los hombros (no es la postura) no cuenta', () => {
+  const d = pica.DEFINICION_FLEXIONES_PICA, e = motor.crearEstadoEjercicio(d);
+  ejecutarSecuencia(d, e, construirPica, [170, 135, 110, 90, 110, 135, 170].map(v => [v, { invertir: true }]));
+  assert.equal(e.historial.length, 0);
+});

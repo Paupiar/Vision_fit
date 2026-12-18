@@ -128,3 +128,11 @@ export const PARAMETROS_FONDOS = {
   conteo: { reposo: 150, inicio: 140, objetivo: 95, excursionMinima: 30, framesMovimientoMinimos: 3 },
   inclinacionMaximaTronco: 45, framesErrorConsecutivos: 3,
 };
+// FLEXIONES EN PICA (lateral, ángulo del codo). A calibrar:
+// - conteo: reposo >= 155 (brazos extendidos), inicio <= 140, objetivo <= 95; excursión mínima 30º
+// - anguloMaximoCadera 140: por encima, hombro-cadera-tobillo se abre demasiado y se pierde la "V"
+// - framesErrorConsecutivos 3: persistencia del aviso
+export const PARAMETROS_FLEXIONES_PICA = {
+  conteo: { reposo: 155, inicio: 140, objetivo: 95, excursionMinima: 30, framesMovimientoMinimos: 3 },
+  anguloMaximoCadera: 140, framesErrorConsecutivos: 3,
+};
