@@ -987,3 +987,23 @@ pruebasEjercicio('step-up', () => stepUp.DEFINICION_STEP_UP, construirBulgara, {
       noEvaluado: [95, 130, [150, { hombro: false }], 170, 150, 130, 95] },
   ],
 });
+
+// ---------- PIERNAS 5: ELEVACIÓN DE TALONES (lateral) ----------
+// Rodilla en (0,0), tobillo debajo, punta del pie en el suelo y talón levantado `a` grados (pie de 60 px);
+// cadera según el ángulo de la rodilla (`rodilla`, 178 por defecto).
+const talones = cargarPerezoso('../.test-build/ejercicios/elevacionTalones.js');
+function construirTalones(a, { rodilla = 178, cadera = true, perdida = false }) {
+  const r = punto(0, 0), t = punto(0, 100, perdida ? 0.5 : 1);
+  return { rodilla: r, tobillo: t, puntaPie: punto(60, 120), talon: punto(60 - 60 * Math.cos(rad(a)), 120 - 60 * Math.sin(rad(a))),
+    cadera: cadera ? tercerPunto(t, r, rodilla) : null };
+}
+pruebasEjercicio('elevación de talones', () => talones.DEFINICION_ELEVACION_TALONES, construirTalones, {
+  id: 'elevacion-talones', grupo: 'piernas',
+  completa: [2, 13, 17, 24, 17, 13, 2],
+  parcial: [2, 13, 16, 18, 16, 13, 2],
+  avisos: [
+    { id: 'rodilla', activa: [2, [13, { rodilla: 145 }], [17, { rodilla: 145 }], [24, { rodilla: 145 }], 17, 13, 2],
+      noActiva: [2, [13, { rodilla: 145 }], [17, { rodilla: 145 }], [24, { rodilla: 170 }], 17, 13, 2],
+      noEvaluado: [2, 13, [17, { cadera: false }], 24, 17, 13, 2] },
+  ],
+});

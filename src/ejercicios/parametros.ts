@@ -212,3 +212,12 @@ export const PARAMETROS_STEP_UP = {
   conteo: { reposo: 110, inicio: 125, objetivo: 160, excursionMinima: 25, framesMovimientoMinimos: 3 },
   inclinacionMaximaTronco: 30, framesErrorConsecutivos: 3,
 };
+// ELEVACIÓN DE TALONES (lateral, ángulo del pie talón-punta, sube). A calibrar:
+// - conteo: reposo <= 8 (pie plano), inicio >= 12, objetivo >= 20 (de puntillas); excursión mínima 6º
+//   (el pie escorzado se descarta con PARAMETROS_SENTADILLA.pie.longitudMinimaRespectoTibia)
+// - anguloMinimoRodilla 160: por debajo, se flexionan las rodillas para rebotar
+// - framesErrorConsecutivos 3: persistencia del aviso
+export const PARAMETROS_ELEVACION_TALONES = {
+  conteo: { reposo: 8, inicio: 12, objetivo: 20, excursionMinima: 6, framesMovimientoMinimos: 3 },
+  anguloMinimoRodilla: 160, framesErrorConsecutivos: 3,
+};

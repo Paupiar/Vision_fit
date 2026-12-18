@@ -44,7 +44,8 @@ export type EjercicioId =
   "sentadilla-bulgara" |
   "peso-muerto-rumano" |
   "hip-thrust" |
-  "step-up";
+  "step-up" |
+  "elevacion-talones";
 
 
 // --------------------------------------------------
@@ -576,6 +577,29 @@ export const EJERCICIOS:
 
       icono: "📦",
       descripcion: "Rodilla de lado; tronco",
+      usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // ELEVACIÓN DE TALONES (piernas). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "elevacion-talones",
+
+      grupo:
+        "piernas",
+
+      nombre:
+        "Elevación de talones",
+
+      icono: "🦶",
+      descripcion: "Talón de lado; piernas estiradas",
       usaLado: true,
 
       disponible:

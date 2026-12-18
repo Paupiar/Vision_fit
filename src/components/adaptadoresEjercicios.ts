@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_ELEVACION_TALONES } from '../ejercicios/elevacionTalones';
+import { LANDMARKS_ELEVACION_TALONES } from '../ejercicios/landmarks';
 import { DEFINICION_STEP_UP } from '../ejercicios/stepUp';
 import { LANDMARKS_STEP_UP } from '../ejercicios/landmarks';
 import { DEFINICION_HIP_THRUST } from '../ejercicios/hipThrust';
@@ -553,6 +555,20 @@ const ADAPTADOR_STEP_UP = adaptadorDesdeDefinicion(DEFINICION_STEP_UP, {
   mensajeInicial: 'Colócate de lado y muestra la pierna del cajón',
 });
 
+// ELEVACIÓN DE TALONES (lateral)
+const ADAPTADOR_ELEVACION_TALONES = adaptadorDesdeDefinicion(DEFINICION_ELEVACION_TALONES, {
+  nombre: 'elevación de talones', puntos: lado => LANDMARKS_ELEVACION_TALONES[lado],
+  obligatorios: ['rodilla', 'tobillo', 'talon', 'puntaPie'],
+  conexiones: [['cadera', 'rodilla'], ['rodilla', 'tobillo'], ['tobillo', 'talon'], ['talon', 'puntaPie']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de la elevación de talones.',
+  instrucciones: ['Coloca la cámara de lado, a la altura de las rodillas, a unos 2 metros.',
+    'El pie debe verse de lado: rodilla, tobillo, talón y punta visibles.',
+    'Empieza de pie con los pies apoyados en el suelo.'],
+  valorDetalle: lado => `Pie ${lado}`,
+  mensajeCuentaAtras: 'Ponte de pie con los pies apoyados. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra la pierna y el pie',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -573,6 +589,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'peso-muerto-rumano': ADAPTADOR_PESO_MUERTO_RUMANO,
   'hip-thrust': ADAPTADOR_HIP_THRUST,
   'step-up': ADAPTADOR_STEP_UP,
+  'elevacion-talones': ADAPTADOR_ELEVACION_TALONES,
 };
 
 // ==================================================

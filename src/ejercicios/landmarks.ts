@@ -373,3 +373,16 @@ export const LANDMARKS_HIP_THRUST = {
 // ==================================================
 
 export const LANDMARKS_STEP_UP = LANDMARKS_SENTADILLA_BULGARA;
+
+
+// ==================================================
+// ELEVACIÓN DE TALONES (vista lateral)
+// ==================================================
+// IZQUIERDO: 23 cadera (opcional), 25 rodilla, 27 tobillo, 29 talón, 31 punta del pie
+// DERECHO:   24 cadera (opcional), 26 rodilla, 28 tobillo, 30 talón, 32 punta del pie
+// ==================================================
+
+export const LANDMARKS_ELEVACION_TALONES = {
+  izquierdo: { cadera: 23, rodilla: 25, tobillo: 27, talon: 29, puntaPie: 31 },
+  derecho: { cadera: 24, rodilla: 26, tobillo: 28, talon: 30, puntaPie: 32 }
+};
