@@ -718,3 +718,21 @@ pruebasEjercicio('extensión de tríceps', () => extTri.DEFINICION_EXTENSION_TRI
       noEvaluado: [165, 125, [95, { cadera: false }], 65, 95, 125, 165] },
   ],
 });
+
+// ---------- EMPUJE 2: ELEVACIONES FRONTALES (lateral) ----------
+// Hombro en (0,0), cadera debajo con inclinación `tronco` y codo colocado para que cadera-hombro-codo = a.
+const elevFront = cargarPerezoso('../.test-build/ejercicios/elevacionesFrontales.js');
+function construirElevFront(a, { tronco = 0, perdida = false }) {
+  const h = punto(0, 0), cad = punto(100 * Math.sin(rad(tronco)), 100 * Math.cos(rad(tronco)));
+  return { hombro: h, cadera: cad, codo: { ...tercerPunto(cad, h, a), visibility: perdida ? 0.5 : 1 } };
+}
+pruebasEjercicio('elevaciones frontales', () => elevFront.DEFINICION_ELEVACIONES_FRONTALES, construirElevFront, {
+  id: 'elevaciones-frontales', grupo: 'empuje',
+  completa: [15, 45, 65, 85, 65, 45, 15],
+  parcial: [15, 45, 60, 65, 60, 45, 15],
+  avisos: [
+    { id: 'altura', activa: [15, 45, 85, 110, 110, 110, 85, 45, 15], noActiva: [15, 45, 85, 110, 110, 100, 85, 45, 15] },
+    { id: 'tronco', activa: [15, [45, { tronco: 25 }], [65, { tronco: 25 }], [85, { tronco: 25 }], 65, 45, 15],
+      noActiva: [15, [45, { tronco: 25 }], [65, { tronco: 25 }], 85, [65, { tronco: 10 }], 45, 15] },
+  ],
+});

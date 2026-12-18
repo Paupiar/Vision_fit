@@ -102,3 +102,12 @@ export const PARAMETROS_EXTENSION_TRICEPS = {
   conteo: { reposo: 150, inicio: 130, objetivo: 70, excursionMinima: 30, framesMovimientoMinimos: 3 },
   giroMaximoBrazo: 20, cambioMaximoTronco: 15, framesErrorConsecutivos: 3,
 };
+// ELEVACIONES FRONTALES (lateral, ángulo cadera-hombro-codo). A calibrar:
+// - conteo: reposo <= 30 (brazo abajo), inicio >= 40, objetivo >= 80 (altura del hombro); excursión mínima 25º
+// - alturaMaxima 105: por encima, el brazo pasa la altura del hombro (90º = horizontal; 15º de margen)
+// - cambioMaximoTronco 15: la inclinación del tronco no debe cambiar más de 15º (balanceo)
+// - framesErrorConsecutivos 3: persistencia de los dos avisos
+export const PARAMETROS_ELEVACIONES_FRONTALES = {
+  conteo: { reposo: 30, inicio: 40, objetivo: 80, excursionMinima: 25, framesMovimientoMinimos: 3 },
+  alturaMaxima: 105, cambioMaximoTronco: 15, framesErrorConsecutivos: 3,
+};

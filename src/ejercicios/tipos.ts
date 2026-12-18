@@ -31,7 +31,8 @@ export type EjercicioId =
   "zancada" |
   "elevaciones-laterales" |
   "sentadilla-frontal" |
-  "extension-triceps";
+  "extension-triceps" |
+  "elevaciones-frontales";
 
 
 // --------------------------------------------------
@@ -264,6 +265,29 @@ export const EJERCICIOS:
 
       icono: "⤒",
       descripcion: "Codo estable sobre la cabeza",
+      usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // ELEVACIONES FRONTALES (empuje). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "elevaciones-frontales",
+
+      grupo:
+        "empuje",
+
+      nombre:
+        "Elevaciones frontales",
+
+      icono: "⤴",
+      descripcion: "Altura del brazo y tronco quieto",
       usaLado: true,
 
       disponible:

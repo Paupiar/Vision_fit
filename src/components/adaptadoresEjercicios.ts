@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_ELEVACIONES_FRONTALES } from '../ejercicios/elevacionesFrontales';
+import { LANDMARKS_ELEVACIONES_FRONTALES } from '../ejercicios/landmarks';
 import { DEFINICION_EXTENSION_TRICEPS } from '../ejercicios/extensionTriceps';
 import { LANDMARKS_EXTENSION_TRICEPS } from '../ejercicios/landmarks';
 import { analizarZancada, calcularResumenSesionZancada, crearEstadoZancada, interrumpirZancada } from '../ejercicios/zancada';
@@ -338,6 +340,21 @@ const ADAPTADOR_EXTENSION_TRICEPS = adaptadorDesdeDefinicion(DEFINICION_EXTENSIO
   mensajeInicial: 'Colócate de lado y muestra el brazo y la cadera',
 });
 
+// ELEVACIONES FRONTALES (lateral)
+const ADAPTADOR_ELEVACIONES_FRONTALES = adaptadorDesdeDefinicion(DEFINICION_ELEVACIONES_FRONTALES, {
+  nombre: 'elevaciones frontales', puntos: lado => LANDMARKS_ELEVACIONES_FRONTALES[lado],
+  obligatorios: ['hombro', 'codo', 'cadera'],
+  conexiones: [['cadera', 'hombro'], ['hombro', 'codo']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de las elevaciones frontales.',
+  instrucciones: ['Coloca la cámara de lado, a la altura del pecho, a unos 2 metros.',
+    'El brazo que trabaja debe mirar a la cámara: hombro, codo y cadera visibles.',
+    'Deja espacio por delante para el brazo extendido.',
+    'Empieza de pie con el brazo junto al cuerpo.'],
+  valorDetalle: lado => `Brazo ${lado}`,
+  mensajeCuentaAtras: 'Baja el brazo junto al cuerpo. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra el brazo y la cadera',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -345,6 +362,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'elevaciones-laterales': ADAPTADOR_ELEVACIONES,
   'sentadilla-frontal': ADAPTADOR_SENTADILLA_FRONTAL,
   'extension-triceps': ADAPTADOR_EXTENSION_TRICEPS,
+  'elevaciones-frontales': ADAPTADOR_ELEVACIONES_FRONTALES,
 };
 
 // ==================================================
