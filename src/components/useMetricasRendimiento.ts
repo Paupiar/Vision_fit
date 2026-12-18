@@ -1,3 +1,5 @@
+// MÉTRICAS DE RENDIMIENTO (las usa VideoPreview): FPS de análisis, latencia media de MediaPipe (ms por fotograma)
+// y fotogramas analizados. De aquí salen los 15,6 FPS y 65 ms del curl de la memoria.
 // Importamos los hooks necesarios de React.
 import {
   useCallback,

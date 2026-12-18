@@ -92,6 +92,7 @@ const MOSTRAR_BOTON_METRICAS_RENDIMIENTO =
 
   false;
 
+// Icono y descripción corta de cada ejercicio para las tarjetas de la pantalla de inicio.
 function obtenerIconoEjercicio(
 
   ejercicio: EjercicioId
@@ -107,6 +108,32 @@ function obtenerIconoEjercicio(
   if (ejercicio === "sentadilla") {
 
     return "↓";
+
+  }
+
+  // Ejercicios nuevos.
+
+  if (ejercicio === "flexiones") {
+
+    return "⇣";
+
+  }
+
+  if (ejercicio === "zancada") {
+
+    return "⤓";
+
+  }
+
+  if (ejercicio === "elevaciones-laterales") {
+
+    return "⟷";
+
+  }
+
+  if (ejercicio === "sentadilla-frontal") {
+
+    return "⇊";
 
   }
 
@@ -132,10 +159,38 @@ function obtenerDescripcionEjercicio(
 
   }
 
+  // Ejercicios nuevos (umbrales provisionales, a calibrar).
+
+  if (ejercicio === "flexiones") {
+
+    return "Bajada y alineación de la cadera";
+
+  }
+
+  if (ejercicio === "zancada") {
+
+    return "Profundidad y tronco vertical";
+
+  }
+
+  if (ejercicio === "elevaciones-laterales") {
+
+    return "Altura y simetría de los brazos";
+
+  }
+
+  if (ejercicio === "sentadilla-frontal") {
+
+    return "Rodillas alineadas (valgo)";
+
+  }
+
   return "Simetría y recorrido";
 
 }
 
+// PANTALLA PRINCIPAL. Guarda lo que elige el usuario (ejercicio, lado y fuente: cámara o vídeo)
+// y monta CameraPreview o VideoPreview con esas opciones. No analiza nada: solo coordina.
 function App() {
 
   // Tutorial que está abierto. Ambos usan el mismo vídeo de prueba por ahora.
@@ -278,6 +333,7 @@ function App() {
 
     );
 
+  // URL temporal (blob) del vídeo elegido: el archivo no se sube a ningún sitio, se lee en el navegador.
   const urlVideoRef =
 
     useRef<string | null>(
@@ -328,7 +384,17 @@ function App() {
 
     ejercicioSeleccionado ===
 
-      "sentadilla";
+      "sentadilla" ||
+
+    // Ejercicios nuevos de vista lateral: se sigue el lado que mira a la cámara.
+    ejercicioSeleccionado ===
+
+      "flexiones" ||
+
+    // Zancada: el lado es el de la pierna delantera.
+    ejercicioSeleccionado ===
+
+      "zancada";
 
   // ==================================================
 
@@ -1156,6 +1222,13 @@ function App() {
 
                     type="button"
 
+                    // Accesibilidad: el lector de pantalla anuncia qué ejercicio está seleccionado.
+                    aria-pressed={
+
+                      seleccionado
+
+                    }
+
                     disabled={
 
                       !ejercicio.disponible
@@ -1288,6 +1361,14 @@ function App() {
 
                 type="button"
 
+                // Accesibilidad: anuncia qué lado está seleccionado.
+
+                aria-pressed={
+
+                  ladoSeleccionado === "izquierdo"
+
+                }
+
                 onClick={
 
                   function () {
@@ -1323,6 +1404,14 @@ function App() {
               <button
 
                 type="button"
+
+                // Accesibilidad: anuncia qué lado está seleccionado.
+
+                aria-pressed={
+
+                  ladoSeleccionado === "derecho"
+
+                }
 
                 onClick={
 

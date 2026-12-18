@@ -1,0 +1,301 @@
+// ADAPTADORES DE LOS EJERCICIOS NUEVOS (flexiones, zancada, elevaciones laterales y sentadilla frontal).
+// Cada adaptador une un analizador de src/ejercicios/ con las pantallas genéricas de cámara y vídeo
+// (EjercicioNuevoCameraPreview y EjercicioNuevoVideoPreview). Dice:
+// - qué puntos de MediaPipe necesita y cuáles son obligatorios (si se pierde uno, se interrumpe el intento);
+// - qué líneas del esqueleto dibujar;
+// - los textos de preparación;
+// - cómo traducir el resultado de cada fotograma, el historial y el resumen a datos que la interfaz sabe pintar.
+// Así el análisis sigue separado de la interfaz y no hace falta copiar 3.000 líneas de componente por ejercicio.
+// Curl, sentadilla lateral y press NO usan este archivo: conservan sus componentes originales.
+import { convertirAPixeles, dibujarConexion, dibujarLandmark, esLandmarkValido } from '../mediapipe/dibujo';
+import type { PuntoPose } from '../mediapipe/dibujo';
+import type { Lado } from '../ejercicios/landmarks';
+import { LANDMARKS_ELEVACIONES, LANDMARKS_FLEXIONES, LANDMARKS_SENTADILLA_FRONTAL, LANDMARKS_ZANCADA } from '../ejercicios/landmarks';
+import type { EjercicioId } from '../ejercicios/tipos';
+import type { PuntoAnalisis, RegistroIntento } from '../ejercicios/registro';
+import { analizarFlexiones, calcularResumenSesionFlexiones, crearEstadoFlexiones, interrumpirFlexiones } from '../ejercicios/flexiones';
+import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEstadoElevaciones, interrumpirElevaciones } from '../ejercicios/elevacionesLaterales';
+import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
+import { analizarZancada, calcularResumenSesionZancada, crearEstadoZancada, interrumpirZancada } from '../ejercicios/zancada';
+
+// Puntos ya convertidos a píxeles, por nombre. null = el punto no es válido en este fotograma.
+export type PuntosPixel = Record<string, PuntoAnalisis | null>;
+// Una cifra que se muestra en pantalla (etiqueta + valor).
+export interface MetricaVisible { etiqueta: string; valor: string | number }
+// Un aviso técnico en directo (por ejemplo, "Cadera" -> "Cuerpo alineado").
+export interface AvisoVisible { etiqueta: string; texto: string }
+// Lo que la interfaz necesita de UN fotograma analizado.
+export interface FrameVisible {
+  repeticiones: number; fase: string; metricas: MetricaVisible[]; feedbackMovimiento: string;
+  avisos: AvisoVisible[]; intentoFinalizado: boolean; destacar: boolean;
+}
+// Un intento del historial: número, resultado, registro común (para DetalleIntento) y líneas con sus medidas.
+export interface IntentoVisible { numero: number; resultado: string; registro: RegistroIntento; detalles: string[] }
+// Resumen de la serie con el formato de ResultadoSesion.
+export interface ResumenVisible {
+  total: number; correctas: number; porcentajeCorrectas: number; metricas: MetricaVisible[]; errorMasFrecuente: string;
+}
+// Una sesión de análisis: guarda el estado del ejercicio y expone lo que la interfaz usa.
+export interface SesionEjercicio {
+  analizar(puntos: PuntosPixel): FrameVisible;
+  interrumpir(): void;
+  historial(): IntentoVisible[];
+  resumen(): ResumenVisible;
+}
+// Descripción completa de un ejercicio nuevo para las pantallas genéricas.
+export interface AdaptadorEjercicio {
+  id: EjercicioId;
+  nombre: string;                       // para mensajes de consola y error ("flexiones")
+  puntos(lado: Lado): Record<string, number>;
+  obligatorios: string[];               // si falta alguno, se interrumpe el intento
+  conexiones: [string, string][];       // líneas del esqueleto que se dibujan
+  introduccion: string; instrucciones: string[]; valorDetalle(lado: Lado): string;
+  mensajeCuentaAtras: string; mensajeInicial: string; mensajePerdida: string;
+  crearSesion(): SesionEjercicio;
+}
+
+// Redondea un ángulo para mostrarlo; si no se puede medir, muestra un guion.
+function grados(valor: number | null | undefined): string {
+  return valor === null || valor === undefined || !Number.isFinite(valor) ? '—' : `${Math.round(valor)}°`;
+}
+// Comprueba que los obligatorios existen (la pantalla ya lo garantiza; aquí solo se estrecha el tipo).
+function obligatorio(p: PuntosPixel, nombre: string): PuntoAnalisis {
+  const punto = p[nombre];
+  if (!punto) throw new Error(`Falta el punto obligatorio ${nombre}`);
+  return punto;
+}
+
+// ==================================================
+// FLEXIONES (vista lateral)
+// ==================================================
+const ADAPTADOR_FLEXIONES: AdaptadorEjercicio = {
+  id: 'flexiones', nombre: 'flexiones',
+  puntos: lado => LANDMARKS_FLEXIONES[lado],
+  obligatorios: ['hombro', 'codo', 'muneca'],
+  conexiones: [['hombro', 'codo'], ['codo', 'muneca'], ['hombro', 'cadera'], ['cadera', 'tobillo']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de las flexiones.',
+  instrucciones: [
+    'Coloca la cámara de lado, a la altura del suelo, a unos 2-3 metros.',
+    'El lado elegido debe mirar a la cámara: hombro, codo, muñeca, cadera y tobillo visibles.',
+    'Encuadra el cuerpo entero, de la cabeza a los pies.',
+    'Empieza en plancha con los brazos extendidos.',
+  ],
+  valorDetalle: lado => `Lado ${lado}`,
+  mensajeCuentaAtras: 'Ponte en plancha con los brazos extendidos. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra el cuerpo entero',
+  mensajePerdida: 'Seguimiento perdido. Muestra el brazo y vuelve arriba en plancha.',
+  crearSesion() {
+    const estado = crearEstadoFlexiones();
+    return {
+      analizar(p) {
+        const r = analizarFlexiones(estado, obligatorio(p, 'hombro'), obligatorio(p, 'codo'), obligatorio(p, 'muneca'),
+          p.cadera ?? null, p.tobillo ?? null);
+        return { repeticiones: r.repeticiones, fase: r.fase,
+          metricas: [{ etiqueta: 'Fase', valor: r.fase }, { etiqueta: 'Ángulo del codo', valor: grados(r.anguloCodo) },
+            { etiqueta: 'Hombro-cadera-tobillo', valor: grados(r.anguloCadera) }],
+          feedbackMovimiento: r.feedbackMovimiento,
+          avisos: [{ etiqueta: 'Cadera', texto: r.feedbackCadera }],
+          intentoFinalizado: r.intentoFinalizado, destacar: r.cambioFase || r.intentoFinalizado };
+      },
+      interrumpir: () => interrumpirFlexiones(estado),
+      historial: () => estado.historial.map(r => ({ numero: r.numero, resultado: r.resultado, registro: r,
+        detalles: [`Ángulo mínimo del codo: ${grados(r.anguloMinimo)}`,
+          `Desviación máxima de la cadera: ${grados(r.desviacionCaderaMaxima)}`
+            + (r.direccionCadera ? ` (${r.direccionCadera})` : '')] })),
+      resumen() {
+        const s = calcularResumenSesionFlexiones(estado.historial);
+        return { total: s.total, correctas: s.correctas, porcentajeCorrectas: s.porcentajeCorrectas,
+          errorMasFrecuente: s.errorMasFrecuente,
+          metricas: [{ etiqueta: 'Cadera caída o levantada', valor: s.caderaIncorrecta },
+            { etiqueta: 'Bajada insuficiente', valor: s.bajadaInsuficiente },
+            { etiqueta: 'Recorridos completos', valor: s.completas }, { etiqueta: 'No evaluadas', valor: s.noEvaluadas }] };
+      },
+    };
+  },
+};
+
+// ==================================================
+// ZANCADA (vista lateral, pierna delantera)
+// ==================================================
+const ADAPTADOR_ZANCADA: AdaptadorEjercicio = {
+  id: 'zancada', nombre: 'zancada',
+  puntos: lado => LANDMARKS_ZANCADA[lado],
+  obligatorios: ['cadera', 'rodilla', 'tobillo'],
+  conexiones: [['hombro', 'cadera'], ['cadera', 'rodilla'], ['rodilla', 'tobillo']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de la zancada.',
+  instrucciones: [
+    'Coloca la cámara de lado, a la altura de la cadera, a unos 2-3 metros.',
+    'El lado elegido es el de la pierna delantera: ponla hacia la cámara.',
+    'Mantén visibles hombro, cadera, rodilla y tobillo de esa pierna durante todo el movimiento.',
+    'Empieza de pie, con la pierna delantera extendida.',
+  ],
+  valorDetalle: lado => `Pierna delantera: ${lado}`,
+  mensajeCuentaAtras: 'Ponte de pie en posición de zancada. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado con la pierna delantera hacia la cámara',
+  mensajePerdida: 'Seguimiento perdido. Muestra la pierna delantera y ponte de pie.',
+  crearSesion() {
+    const estado = crearEstadoZancada();
+    return {
+      analizar(p) {
+        const r = analizarZancada(estado, p.hombro ?? null, obligatorio(p, 'cadera'), obligatorio(p, 'rodilla'), obligatorio(p, 'tobillo'));
+        return { repeticiones: r.repeticiones, fase: r.fase,
+          metricas: [{ etiqueta: 'Fase', valor: r.fase }, { etiqueta: 'Rodilla delantera', valor: grados(r.anguloRodilla) },
+            { etiqueta: 'Inclinación del tronco', valor: grados(r.inclinacionTronco) }],
+          feedbackMovimiento: r.feedbackMovimiento, avisos: [{ etiqueta: 'Tronco', texto: r.feedbackTronco }],
+          intentoFinalizado: r.intentoFinalizado, destacar: r.cambioFase || r.intentoFinalizado };
+      },
+      interrumpir: () => interrumpirZancada(estado),
+      historial: () => estado.historial.map(r => ({ numero: r.numero, resultado: r.resultado, registro: r,
+        detalles: [`Ángulo mínimo de la rodilla: ${grados(r.anguloMinimo)}`,
+          `Inclinación máxima del tronco: ${grados(r.inclinacionTroncoMaxima)}`] })),
+      resumen() {
+        const s = calcularResumenSesionZancada(estado.historial);
+        return { total: s.total, correctas: s.correctas, porcentajeCorrectas: s.porcentajeCorrectas,
+          errorMasFrecuente: s.errorMasFrecuente,
+          metricas: [{ etiqueta: 'Profundidad insuficiente', valor: s.profundidadInsuficiente },
+            { etiqueta: 'Inclinación del tronco', valor: s.inclinacionTronco },
+            { etiqueta: 'Recorridos completos', valor: s.completas }, { etiqueta: 'No evaluadas', valor: s.noEvaluadas }] };
+      },
+    };
+  },
+};
+
+// ==================================================
+// ELEVACIONES LATERALES (vista frontal, bilateral: el lado elegido no se usa)
+// ==================================================
+const L = LANDMARKS_ELEVACIONES;
+const ADAPTADOR_ELEVACIONES: AdaptadorEjercicio = {
+  id: 'elevaciones-laterales', nombre: 'elevaciones laterales',
+  puntos: () => ({ hombroIzquierdo: L.izquierdo.hombro, codoIzquierdo: L.izquierdo.codo, caderaIzquierda: L.izquierdo.cadera,
+    hombroDerecho: L.derecho.hombro, codoDerecho: L.derecho.codo, caderaDerecha: L.derecho.cadera }),
+  obligatorios: ['hombroIzquierdo', 'codoIzquierdo', 'caderaIzquierda', 'hombroDerecho', 'codoDerecho', 'caderaDerecha'],
+  conexiones: [['caderaIzquierda', 'hombroIzquierdo'], ['hombroIzquierdo', 'codoIzquierdo'],
+    ['caderaDerecha', 'hombroDerecho'], ['hombroDerecho', 'codoDerecho'], ['hombroIzquierdo', 'hombroDerecho']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de las elevaciones laterales.',
+  instrucciones: [
+    'Colócate de frente a la cámara, de pie, a unos 2 metros.',
+    'Mantén visibles los dos hombros, codos y caderas.',
+    'Deja espacio a los lados para los brazos extendidos.',
+    'Sube los brazos por los lados (no hacia delante): de frente, una elevación hacia delante parece más baja.',
+    'Empieza con los dos brazos junto al cuerpo.',
+  ],
+  valorDetalle: () => 'Bilateral',
+  mensajeCuentaAtras: 'Mantén los dos brazos junto al cuerpo. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de frente y muestra los dos brazos y la cadera',
+  mensajePerdida: 'Seguimiento perdido. Muestra los dos brazos y bájalos.',
+  crearSesion() {
+    const estado = crearEstadoElevaciones();
+    return {
+      analizar(p) {
+        const r = analizarElevacionesLaterales(estado, obligatorio(p, 'hombroIzquierdo'), obligatorio(p, 'codoIzquierdo'),
+          obligatorio(p, 'caderaIzquierda'), obligatorio(p, 'hombroDerecho'), obligatorio(p, 'codoDerecho'), obligatorio(p, 'caderaDerecha'));
+        return { repeticiones: r.repeticiones, fase: r.fase,
+          metricas: [{ etiqueta: 'Fase', valor: r.fase }, { etiqueta: 'Brazo izquierdo', valor: grados(r.anguloIzquierdo) },
+            { etiqueta: 'Brazo derecho', valor: grados(r.anguloDerecho) }, { etiqueta: 'Diferencia', valor: grados(r.diferenciaAngular) }],
+          feedbackMovimiento: r.feedbackMovimiento,
+          avisos: [{ etiqueta: 'Altura', texto: r.feedbackAltura }, { etiqueta: 'Simetría', texto: r.feedbackSimetria }],
+          intentoFinalizado: r.intentoFinalizado, destacar: r.cambioFase || r.intentoFinalizado };
+      },
+      interrumpir: () => interrumpirElevaciones(estado),
+      historial: () => estado.historial.map(r => ({ numero: r.numero, resultado: r.resultado, registro: r,
+        detalles: [`Altura máxima: izquierdo ${grados(r.maxIzquierdo)} · derecho ${grados(r.maxDerecho)}`,
+          `Diferencia media: ${grados(r.diferenciaMedia)} · máxima: ${grados(r.diferenciaMaxima)}`,
+          `Descompensado: ${Math.round(r.porcentajeDescompensado)} %`] })),
+      resumen() {
+        const s = calcularResumenSesionElevaciones(estado.historial);
+        return { total: s.total, correctas: s.correctas, porcentajeCorrectas: s.porcentajeCorrectas,
+          errorMasFrecuente: s.errorMasFrecuente,
+          metricas: [{ etiqueta: 'Por encima del hombro', valor: s.porEncimaHombro },
+            { etiqueta: 'Descompensadas', valor: s.descompensadas },
+            { etiqueta: 'Recorridos completos', valor: s.completas }, { etiqueta: 'Intentos incompletos', valor: s.incompletas }] };
+      },
+    };
+  },
+};
+
+// ==================================================
+// SENTADILLA FRONTAL (vista frontal, bilateral: el lado elegido no se usa)
+// ==================================================
+const SF = LANDMARKS_SENTADILLA_FRONTAL;
+// Muestra un número con dos decimales (altura relativa y ratio de rodillas no son grados).
+function decimal(valor: number | null): string {
+  return valor === null || !Number.isFinite(valor) ? '—' : valor.toFixed(2);
+}
+const ADAPTADOR_SENTADILLA_FRONTAL: AdaptadorEjercicio = {
+  id: 'sentadilla-frontal', nombre: 'sentadilla frontal',
+  puntos: () => ({ caderaIzquierda: SF.izquierdo.cadera, rodillaIzquierda: SF.izquierdo.rodilla, tobilloIzquierdo: SF.izquierdo.tobillo,
+    caderaDerecha: SF.derecho.cadera, rodillaDerecha: SF.derecho.rodilla, tobilloDerecho: SF.derecho.tobillo }),
+  obligatorios: ['caderaIzquierda', 'rodillaIzquierda', 'tobilloIzquierdo', 'caderaDerecha', 'rodillaDerecha', 'tobilloDerecho'],
+  conexiones: [['caderaIzquierda', 'rodillaIzquierda'], ['rodillaIzquierda', 'tobilloIzquierdo'],
+    ['caderaDerecha', 'rodillaDerecha'], ['rodillaDerecha', 'tobilloDerecho'], ['caderaIzquierda', 'caderaDerecha']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de la sentadilla frontal.',
+  instrucciones: [
+    'Colócate de frente a la cámara, con la cámara a la altura de la cadera, a unos 2-3 metros.',
+    'Mantén visibles las dos caderas, rodillas y tobillos durante todo el movimiento.',
+    'Separa los pies al menos al ancho de las caderas.',
+    'Empieza de pie. Para la profundidad y el tronco, usa también la sentadilla de lado.',
+  ],
+  valorDetalle: () => 'Bilateral',
+  mensajeCuentaAtras: 'Ponte de pie de frente a la cámara. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de frente y muestra las dos piernas',
+  mensajePerdida: 'Seguimiento perdido. Muestra las dos piernas y ponte de pie.',
+  crearSesion() {
+    const estado = crearEstadoSentadillaFrontal();
+    return {
+      analizar(p) {
+        const r = analizarSentadillaFrontal(estado, obligatorio(p, 'caderaIzquierda'), obligatorio(p, 'rodillaIzquierda'),
+          obligatorio(p, 'tobilloIzquierdo'), obligatorio(p, 'caderaDerecha'), obligatorio(p, 'rodillaDerecha'), obligatorio(p, 'tobilloDerecho'));
+        return { repeticiones: r.repeticiones, fase: r.fase,
+          metricas: [{ etiqueta: 'Fase', valor: r.fase }, { etiqueta: 'Altura de la cadera', valor: decimal(r.alturaRelativa) },
+            { etiqueta: 'Rodillas / tobillos', valor: decimal(r.ratioRodillas) }],
+          feedbackMovimiento: r.feedbackMovimiento, avisos: [{ etiqueta: 'Rodillas', texto: r.feedbackValgo }],
+          intentoFinalizado: r.intentoFinalizado, destacar: r.cambioFase || r.intentoFinalizado };
+      },
+      interrumpir: () => interrumpirSentadillaFrontal(estado),
+      historial: () => estado.historial.map(r => ({ numero: r.numero, resultado: r.resultado, registro: r,
+        detalles: [`Altura mínima de la cadera: ${decimal(r.alturaMinima)} (1 = de pie, 0 = muslo paralelo)`,
+          `Ratio mínimo rodillas / tobillos: ${decimal(r.ratioRodillasMinimo)}`] })),
+      resumen() {
+        const s = calcularResumenSesionSentadillaFrontal(estado.historial);
+        return { total: s.total, correctas: s.correctas, porcentajeCorrectas: s.porcentajeCorrectas,
+          errorMasFrecuente: s.errorMasFrecuente,
+          metricas: [{ etiqueta: 'Rodillas hacia dentro', valor: s.valgo },
+            { etiqueta: 'Profundidad insuficiente', valor: s.profundidadInsuficiente },
+            { etiqueta: 'Recorridos completos', valor: s.completas }, { etiqueta: 'No evaluadas', valor: s.noEvaluadas }] };
+      },
+    };
+  },
+};
+
+// Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
+export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
+  flexiones: ADAPTADOR_FLEXIONES,
+  zancada: ADAPTADOR_ZANCADA,
+  'elevaciones-laterales': ADAPTADOR_ELEVACIONES,
+  'sentadilla-frontal': ADAPTADOR_SENTADILLA_FRONTAL,
+};
+
+// ==================================================
+// PUNTOS Y ESQUELETO (comunes a cámara y vídeo)
+// ==================================================
+// Lee de los 33 puntos de MediaPipe los que necesita el ejercicio, comprueba su visibilidad (>= 0,7, dentro de
+// la imagen) y los pasa a píxeles del canvas. Los no válidos quedan en null; faltaObligatorio indica si se ha
+// perdido alguno imprescindible (entonces hay que interrumpir el intento).
+export function extraerPuntos(landmarks: PuntoPose[] | undefined, adaptador: AdaptadorEjercicio, lado: Lado,
+  canvas: HTMLCanvasElement): { puntos: PuntosPixel; faltaObligatorio: boolean } {
+  const puntos: PuntosPixel = {};
+  for (const [nombre, indice] of Object.entries(adaptador.puntos(lado))) {
+    const punto = landmarks?.[indice];
+    puntos[nombre] = punto && esLandmarkValido(punto) ? convertirAPixeles(punto, canvas) : null;
+  }
+  return { puntos, faltaObligatorio: adaptador.obligatorios.some(nombre => puntos[nombre] === null) };
+}
+// Dibuja las líneas y los puntos del ejercicio que estén disponibles (en verde si hay que destacar).
+export function dibujarEsqueleto(contexto: CanvasRenderingContext2D, adaptador: AdaptadorEjercicio,
+  puntos: PuntosPixel, verde: boolean) {
+  for (const [a, b] of adaptador.conexiones) {
+    const inicio = puntos[a], fin = puntos[b];
+    if (inicio && fin) dibujarConexion(contexto, inicio, fin, verde);
+  }
+  for (const punto of Object.values(puntos)) if (punto) dibujarLandmark(contexto, punto, verde);
+}

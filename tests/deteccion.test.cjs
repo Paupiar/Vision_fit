@@ -225,3 +225,318 @@ test('sentadilla: feedback del fallo permanece legible hasta el siguiente intent
   assert.equal(frameSquat(e,170).feedbackMovimiento,'Profundidad insuficiente');
   frameSquat(e,135); assert.equal(frameSquat(e,95).feedbackMovimiento,'Profundidad alcanzada');
 });
+
+// ==================================================
+// FLEXIONES (vista lateral)
+// ==================================================
+// Cuerpo sintético en plancha: hombro en (0,0), cadera 100 px a la izquierda y tobillo colocado para que el
+// ángulo hombro-cadera-tobillo sea `cadera` (180 = recto, 210 = cadera caída, 150 = cadera levantada).
+// `dePie` pone la cadera debajo del hombro (cuerpo vertical) para comprobar que no cuenta sin plancha.
+// Carga perezosa: el módulo se lee dentro de cada test. Con --test-isolation=none, un require que falla al cargar
+// el archivo hace que Node descarte en silencio los tests siguientes; así, si falta el módulo, los tests fallan de verdad.
+const cargarPerezoso = ruta => new Proxy({}, { get: (_, clave) => require(ruta)[clave] });
+const flex = cargarPerezoso('../.test-build/ejercicios/flexiones.js');
+function frameFlex(e, a, { cadera = 180, tobillo = true, dePie = false, visCodo = 1 } = {}) {
+  const h = punto(0, 0), c = punto(10, 50, visCodo);
+  const m = tercerPunto(h, c, a);
+  const hip = dePie ? punto(0, 100) : punto(-100, 0);
+  const tob = tobillo ? tercerPunto(h, hip, cadera) : null;
+  return flex.analizarFlexiones(e, h, c, m, hip, tob);
+}
+function cicloFlex(e, angles = [170, 135, 110, 85, 110, 135, 170], opts) {
+  return angles.map(a => frameFlex(e, a, opts)).at(-1);
+}
+test('flexiones: repetición completa cuenta al volver arriba y es correcta', () => {
+  const e = flex.crearEstadoFlexiones(); const r = cicloFlex(e);
+  for (let i = 0; i < 10; i++) frameFlex(e, 170);
+  assert.equal(r.repeticionSumada, true); assert.equal(e.repeticiones, 1); assert.equal(e.historial.length, 1);
+  assert.equal(e.historial[0].resultado, 'Correcta'); assert.equal(e.historial[0].evaluacionCompleta, true);
+  assert.equal(flex.calcularResumenSesionFlexiones(e.historial).correctas, 1);
+});
+test('flexiones: bajada insuficiente se registra sin sumar y no contamina la siguiente', () => {
+  const e = flex.crearEstadoFlexiones(); cicloFlex(e, [170, 135, 115, 105, 115, 135, 170]); cicloFlex(e);
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial.length, 2);
+  assert.deepEqual(e.historial.map(r => r.errorBajada), [true, false]);
+  assert.equal(e.historial[0].numeroRepeticion, null); assert.equal(e.historial[0].recorridoCompleto, false);
+  assert.match(e.historial[0].resultado, /Bajada insuficiente/);
+  const s = flex.calcularResumenSesionFlexiones(e.historial);
+  assert.equal(s.bajadaInsuficiente, 1); assert.equal(s.correctas, 1); assert.equal(s.incompletas, 1);
+});
+test('flexiones: ruido pequeño, un pico de un fotograma y posición inicial baja no crean registros', () => {
+  const e = flex.crearEstadoFlexiones();
+  cicloFlex(e, [85, 110, 85]); cicloFlex(e, [170, 150, 145, 150, 170]); cicloFlex(e, [170, 130, 170]);
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+});
+test('flexiones: sin posición de plancha (de pie) no cuenta', () => {
+  const e = flex.crearEstadoFlexiones(); cicloFlex(e, undefined, { dePie: true });
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+});
+for (const [nombre, cadera, direccion] of [['caída', 210, 'caída'], ['levantada', 150, 'levantada']]) {
+  test(`flexiones: cadera ${nombre} activa el aviso con su dirección y no pasa al siguiente intento`, () => {
+    const e = flex.crearEstadoFlexiones(); frameFlex(e, 170);
+    for (const a of [135, 110, 85, 110, 135]) frameFlex(e, a, { cadera });
+    frameFlex(e, 170); cicloFlex(e);
+    assert.equal(e.historial[0].errorCadera, true); assert.equal(e.historial[0].direccionCadera, direccion);
+    assert.match(e.historial[0].resultado, /Cadera caída o levantada/);
+    assert.equal(e.historial[1].errorCadera, false); assert.equal(e.historial[1].resultado, 'Correcta');
+  });
+}
+test('flexiones: cadera dentro del margen o un pico de 2 fotogramas no activan el aviso', () => {
+  const e = flex.crearEstadoFlexiones(); cicloFlex(e, undefined, { cadera: 190 });
+  frameFlex(e, 170); frameFlex(e, 135, { cadera: 205 }); frameFlex(e, 110, { cadera: 205 });
+  for (const a of [85, 110, 135, 170]) frameFlex(e, a);
+  assert.deepEqual(e.historial.map(r => r.errorCadera), [false, false]);
+});
+test('flexiones: tobillo perdido deja la cadera no evaluada (ni error ni correcta)', () => {
+  const e = flex.crearEstadoFlexiones(); frameFlex(e, 170); frameFlex(e, 135); frameFlex(e, 110, { tobillo: false });
+  for (const a of [85, 110, 135, 170]) frameFlex(e, a);
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].errorCadera, false);
+  assert.equal(e.historial[0].evaluacionCompleta, false); assert.ok(e.historial[0].noEvaluados.length > 0);
+  const s = flex.calcularResumenSesionFlexiones(e.historial); assert.equal(s.correctas, 0); assert.equal(s.noEvaluadas, 1);
+});
+test('flexiones: codo con visibilidad < 0,7 interrumpe y obliga a volver arriba', () => {
+  const e = flex.crearEstadoFlexiones(); frameFlex(e, 170); frameFlex(e, 135);
+  const r = frameFlex(e, 110, { visCodo: 0.5 }); assert.equal(Number.isFinite(r.anguloCodo), false);
+  frameFlex(e, 85); frameFlex(e, 170);
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+  cicloFlex(e); assert.equal(e.repeticiones, 1);
+});
+
+// ==================================================
+// ADAPTADORES DE LOS EJERCICIOS NUEVOS (puente entre MediaPipe y el analizador)
+// ==================================================
+// Lienzo falso de 1000x1000 px y 33 landmarks normalizados (0-1) con visibilidad 1 salvo los indicados.
+const adaptadores = cargarPerezoso('../.test-build/components/adaptadoresEjercicios.js');
+const lienzo = { width: 1000, height: 1000 };
+function landmarksDesde(puntosPorIndice) {
+  const lista = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0.1 }));
+  for (const [indice, p] of Object.entries(puntosPorIndice)) lista[indice] = p;
+  return lista;
+}
+test('adaptador flexiones: elige los índices del lado y marca la pérdida de un punto obligatorio', () => {
+  const a = adaptadores.ADAPTADORES.flexiones;
+  const visibles = { 11: punto(.5, .5), 13: punto(.51, .55), 15: punto(.5, .6), 23: punto(.4, .5), 27: punto(.3, .5) };
+  const izquierdo = adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'izquierdo', lienzo);
+  assert.equal(izquierdo.faltaObligatorio, false); assert.equal(izquierdo.puntos.hombro.x, 500);
+  // Con el lado derecho (12, 14, 16...) esos puntos tienen visibilidad 0,1 -> faltan los obligatorios.
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'derecho', lienzo).faltaObligatorio, true);
+  // Un tobillo poco visible no es obligatorio: queda en null y no interrumpe.
+  const sinTobillo = adaptadores.extraerPuntos(landmarksDesde({ ...visibles, 27: punto(.3, .5, .5) }), a, 'izquierdo', lienzo);
+  assert.equal(sinTobillo.faltaObligatorio, false); assert.equal(sinTobillo.puntos.tobillo, null);
+});
+test('adaptador flexiones: una sesión completa llega al historial y al resumen de la interfaz', () => {
+  const sesion = adaptadores.ADAPTADORES.flexiones.crearSesion();
+  const h = punto(0, 0), c = punto(10, 50), hip = punto(-100, 0), tob = punto(-200, 0);
+  let ultimo;
+  for (const a of [170, 135, 110, 85, 110, 135, 170]) ultimo = sesion.analizar({ hombro: h, codo: c, muneca: tercerPunto(h, c, a), cadera: hip, tobillo: tob });
+  assert.equal(ultimo.intentoFinalizado, true); assert.equal(ultimo.repeticiones, 1);
+  assert.equal(sesion.historial()[0].resultado, 'Correcta'); assert.equal(sesion.resumen().correctas, 1);
+  assert.ok(sesion.resumen().metricas.some(m => m.etiqueta === 'Cadera caída o levantada'));
+});
+
+// ==================================================
+// ZANCADA (vista lateral, pierna delantera)
+// ==================================================
+// Cadera en (0,0), rodilla delantera en (0,100) y tobillo colocado para que el ángulo de la rodilla sea `a`.
+// El hombro se coloca con una inclinación del tronco `incl` respecto a la vertical (como en la sentadilla).
+const zancada = cargarPerezoso('../.test-build/ejercicios/zancada.js');
+function frameZancada(e, a, { incl = 0, hombro = true, visRodilla = 1 } = {}) {
+  const c = punto(0, 0), r = punto(0, 100, visRodilla), t = tercerPunto(c, r, a);
+  const h = hombro ? punto(100 * Math.sin(rad(incl)), -100 * Math.cos(rad(incl))) : null;
+  return zancada.analizarZancada(e, h, c, r, t);
+}
+function cicloZancada(e, angles = [170, 135, 115, 95, 115, 135, 170], opts) {
+  return angles.map(a => frameZancada(e, a, opts)).at(-1);
+}
+test('zancada: repetición completa cuenta al volver arriba y es correcta', () => {
+  const e = zancada.crearEstadoZancada(); const r = cicloZancada(e);
+  for (let i = 0; i < 10; i++) frameZancada(e, 170);
+  assert.equal(r.repeticionSumada, true); assert.equal(e.repeticiones, 1); assert.equal(e.historial.length, 1);
+  assert.equal(e.historial[0].resultado, 'Correcta'); assert.equal(zancada.calcularResumenSesionZancada(e.historial).correctas, 1);
+});
+test('zancada: profundidad insuficiente se registra sin sumar y no contamina la siguiente', () => {
+  const e = zancada.crearEstadoZancada(); cicloZancada(e, [170, 135, 120, 110, 120, 135, 170]); cicloZancada(e);
+  assert.equal(e.repeticiones, 1); assert.deepEqual(e.historial.map(r => r.errorProfundidad), [true, false]);
+  assert.equal(e.historial[0].numeroRepeticion, null); assert.match(e.historial[0].resultado, /Profundidad insuficiente/);
+  const s = zancada.calcularResumenSesionZancada(e.historial); assert.equal(s.profundidadInsuficiente, 1); assert.equal(s.correctas, 1);
+});
+test('zancada: ruido, un pico de un fotograma y una posición inicial baja no crean registros', () => {
+  const e = zancada.crearEstadoZancada();
+  cicloZancada(e, [95, 120, 95]); cicloZancada(e, [170, 150, 145, 170]); cicloZancada(e, [170, 130, 170]);
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+});
+test('zancada: usa la misma medida de inclinación del tronco que la sentadilla', () => {
+  assert.equal(zancada.calcularInclinacionTronco, squat.calcularInclinacionTronco);
+});
+test('zancada: inclinación del tronco persistente activa el aviso y no pasa al siguiente intento', () => {
+  const e = zancada.crearEstadoZancada(); frameZancada(e, 170);
+  for (const a of [135, 115, 95, 115, 135]) frameZancada(e, a, { incl: 40 });
+  frameZancada(e, 170); cicloZancada(e);
+  assert.deepEqual(e.historial.map(r => r.errorTronco), [true, false]);
+  assert.match(e.historial[0].resultado, /Inclinación del tronco/); assert.ok(e.historial[0].inclinacionTroncoMaxima > 35);
+});
+test('zancada: tronco dentro del margen o un pico de 2 fotogramas no activan el aviso', () => {
+  const e = zancada.crearEstadoZancada(); cicloZancada(e, undefined, { incl: 25 });
+  frameZancada(e, 170); frameZancada(e, 135, { incl: 45 }); frameZancada(e, 115, { incl: 45 });
+  for (const a of [95, 115, 135, 170]) frameZancada(e, a);
+  assert.deepEqual(e.historial.map(r => r.errorTronco), [false, false]);
+});
+test('zancada: hombro perdido deja el tronco no evaluado (ni error ni correcta)', () => {
+  const e = zancada.crearEstadoZancada(); frameZancada(e, 170); frameZancada(e, 135); frameZancada(e, 115, { hombro: false });
+  for (const a of [95, 115, 135, 170]) frameZancada(e, a);
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].errorTronco, false); assert.equal(e.historial[0].evaluacionCompleta, false);
+  const s = zancada.calcularResumenSesionZancada(e.historial); assert.equal(s.correctas, 0); assert.equal(s.noEvaluadas, 1);
+});
+test('zancada: rodilla con visibilidad < 0,7 interrumpe y obliga a volver arriba', () => {
+  const e = zancada.crearEstadoZancada(); frameZancada(e, 170); frameZancada(e, 135);
+  const r = frameZancada(e, 115, { visRodilla: 0.5 }); assert.equal(Number.isFinite(r.anguloRodilla), false);
+  frameZancada(e, 95); frameZancada(e, 170); assert.equal(e.historial.length, 0);
+  cicloZancada(e); assert.equal(e.repeticiones, 1);
+});
+test('adaptador zancada: puntos del lado izquierdo, hombro opcional y sesión completa', () => {
+  const a = adaptadores.ADAPTADORES.zancada;
+  const visibles = { 23: punto(.5, .4), 25: punto(.5, .6), 27: punto(.45, .8) };
+  const sinHombro = adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'izquierdo', lienzo);
+  assert.equal(sinHombro.faltaObligatorio, false); assert.equal(sinHombro.puntos.hombro, null);
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'derecho', lienzo).faltaObligatorio, true);
+  const sesion = a.crearSesion(); const c = punto(0, 0), r = punto(0, 100), h = punto(0, -100);
+  let ultimo; for (const ang of [170, 135, 95, 135, 170]) ultimo = sesion.analizar({ hombro: h, cadera: c, rodilla: r, tobillo: tercerPunto(c, r, ang) });
+  assert.equal(ultimo.repeticiones, 1); assert.equal(sesion.historial()[0].resultado, 'Correcta');
+});
+
+// ==================================================
+// ELEVACIONES LATERALES (vista frontal, dos brazos)
+// ==================================================
+// Hombros en (100,100) y (200,100), caderas justo debajo; cada codo se coloca para que el ángulo
+// cadera-hombro-codo sea el indicado (0 = brazo pegado al cuerpo, 90 = a la altura del hombro).
+const elev = cargarPerezoso('../.test-build/ejercicios/elevacionesLaterales.js');
+function frameElev(e, ai, ad = ai, { visCodo = 1 } = {}) {
+  const hi = punto(100, 100), cadi = punto(100, 250), hd = punto(200, 100), cadd = punto(200, 250);
+  const ci = tercerPunto(cadi, hi, ai), cd = tercerPunto(cadd, hd, -ad);
+  return elev.analizarElevacionesLaterales(e, hi, { ...ci, visibility: visCodo }, cadi, hd, cd, cadd);
+}
+function cicloElev(e, angles = [15, 40, 70, 85, 70, 40, 15]) {
+  return angles.map(a => frameElev(e, a)).at(-1);
+}
+test('elevaciones: repetición completa cuenta al bajar y es correcta', () => {
+  const e = elev.crearEstadoElevaciones(); const r = cicloElev(e);
+  assert.equal(r.repeticionSumada, true); assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].resultado, 'Correcta');
+  assert.equal(elev.calcularResumenSesionElevaciones(e.historial).correctas, 1);
+});
+test('elevaciones: elevación insuficiente se registra sin sumar', () => {
+  const e = elev.crearEstadoElevaciones(); cicloElev(e, [15, 40, 55, 60, 55, 40, 15]); cicloElev(e);
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial.length, 2);
+  assert.equal(e.historial[0].numeroRepeticion, null); assert.match(e.historial[0].resultado, /Elevación insuficiente/);
+  assert.equal(e.historial[1].resultado, 'Correcta');
+});
+test('elevaciones: ruido, un pico y una posición inicial alta no crean registros', () => {
+  const e = elev.crearEstadoElevaciones();
+  cicloElev(e, [85, 60, 85]); cicloElev(e, [15, 25, 15]); cicloElev(e, [15, 50, 15]);
+  for (let i = 0; i < 200; i++) frameElev(e, 15);
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+});
+test('elevaciones: subir por encima del hombro de forma persistente activa el aviso solo en ese intento', () => {
+  const e = elev.crearEstadoElevaciones(); cicloElev(e, [15, 40, 85, 115, 115, 115, 85, 40, 15]); cicloElev(e);
+  assert.deepEqual(e.historial.map(r => r.errorAltura), [true, false]);
+  assert.match(e.historial[0].resultado, /Subir por encima del hombro/); assert.equal(e.repeticiones, 2);
+});
+test('elevaciones: un pico de 2 fotogramas por encima del hombro no activa el aviso', () => {
+  const e = elev.crearEstadoElevaciones(); cicloElev(e, [15, 40, 85, 115, 115, 85, 40, 15]);
+  assert.equal(e.historial[0].errorAltura, false);
+});
+test('elevaciones: descompensación entre brazos (regla del press) y simetría correcta', () => {
+  const e = elev.crearEstadoElevaciones(); frameElev(e, 15); frameElev(e, 40);
+  for (let i = 0; i < 5; i++) frameElev(e, 85, 60);
+  frameElev(e, 85); frameElev(e, 40); frameElev(e, 15); cicloElev(e);
+  assert.deepEqual(e.historial.map(r => r.errorSimetria), [true, false]);
+  assert.match(e.historial[0].resultado, /Descompensación entre brazos/);
+  const s = elev.calcularResumenSesionElevaciones(e.historial); assert.equal(s.descompensadas, 1); assert.equal(s.correctas, 1);
+});
+test('elevaciones: codo con visibilidad < 0,7 interrumpe y obliga a volver abajo', () => {
+  const e = elev.crearEstadoElevaciones(); frameElev(e, 15); frameElev(e, 50);
+  const r = frameElev(e, 70, 70, { visCodo: 0.5 }); assert.equal(Number.isFinite(r.anguloIzquierdo), false);
+  frameElev(e, 85); frameElev(e, 15); assert.equal(e.historial.length, 0);
+  cicloElev(e); assert.equal(e.repeticiones, 1);
+});
+test('adaptador elevaciones: bilateral (ignora el lado) y sesión completa', () => {
+  const a = adaptadores.ADAPTADORES['elevaciones-laterales'];
+  const visibles = { 11: punto(.4, .3), 12: punto(.6, .3), 13: punto(.35, .4), 14: punto(.65, .4), 23: punto(.42, .6), 24: punto(.58, .6) };
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'derecho', lienzo).faltaObligatorio, false);
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde({ ...visibles, 24: punto(.58, .6, .3) }), a, 'izquierdo', lienzo).faltaObligatorio, true);
+  const sesion = a.crearSesion(); const hi = punto(100, 100), cadi = punto(100, 250), hd = punto(200, 100), cadd = punto(200, 250);
+  let ultimo; for (const ang of [15, 40, 85, 40, 15]) ultimo = sesion.analizar({ hombroIzquierdo: hi, codoIzquierdo: tercerPunto(cadi, hi, ang), caderaIzquierda: cadi, hombroDerecho: hd, codoDerecho: tercerPunto(cadd, hd, -ang), caderaDerecha: cadd });
+  assert.equal(ultimo.repeticiones, 1); assert.equal(sesion.historial()[0].resultado, 'Correcta');
+});
+
+// ==================================================
+// SENTADILLA FRONTAL (vista frontal, aviso de valgo)
+// ==================================================
+// Tobillos en y=300 separados 120 px (20 px si `tobillosJuntos`), rodillas en y=200 separadas `ratio` veces la
+// distancia entre tobillos, caderas separadas 100 px a una altura relativa `h` (1 = de pie, 0 = muslo paralelo).
+const sf = cargarPerezoso('../.test-build/ejercicios/sentadillaFrontal.js');
+function frameSF(e, h, { ratio = 1, visRodilla = 1, tobillosJuntos = false } = {}) {
+  const sepT = tobillosJuntos ? 20 : 120, sepR = sepT * ratio;
+  const ti = punto(150 - sepT / 2, 300), td = punto(150 + sepT / 2, 300);
+  const ri = punto(150 - sepR / 2, 200, visRodilla), rd = punto(150 + sepR / 2, 200);
+  const ci = punto(100, 200 - h * 100), cd = punto(200, 200 - h * 100);
+  return sf.analizarSentadillaFrontal(e, ci, ri, ti, cd, rd, td);
+}
+function cicloSF(e, alturas = [1, 0.6, 0.4, 0.3, 0.4, 0.6, 1], opts) {
+  return alturas.map(h => frameSF(e, h, opts)).at(-1);
+}
+test('sentadilla frontal: repetición completa cuenta al subir y es correcta', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); const r = cicloSF(e);
+  for (let i = 0; i < 10; i++) frameSF(e, 1);
+  assert.equal(r.repeticionSumada, true); assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].resultado, 'Correcta');
+  assert.ok(Math.abs(frameSF(e, 1).alturaRelativa - 1) < 0.01);
+});
+test('sentadilla frontal: profundidad insuficiente se registra sin sumar', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); cicloSF(e, [1, 0.6, 0.5, 0.45, 0.5, 0.6, 1]); cicloSF(e);
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].numeroRepeticion, null);
+  assert.match(e.historial[0].resultado, /Profundidad insuficiente/); assert.equal(e.historial[1].resultado, 'Correcta');
+});
+test('sentadilla frontal: ruido, un pico y una posición inicial baja no crean registros', () => {
+  const e = sf.crearEstadoSentadillaFrontal();
+  cicloSF(e, [0.3, 0.5, 0.3]); cicloSF(e, [1, 0.75, 1]); cicloSF(e, [1, 0.5, 1]);
+  assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 0);
+});
+test('sentadilla frontal: rodillas hacia dentro de forma persistente activan el aviso de valgo solo en ese intento', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); frameSF(e, 1);
+  for (const h of [0.6, 0.4, 0.3, 0.4, 0.6]) frameSF(e, h, { ratio: 0.6 });
+  frameSF(e, 1); cicloSF(e);
+  assert.deepEqual(e.historial.map(r => r.errorValgo), [true, false]);
+  assert.match(e.historial[0].resultado, /Rodillas hacia dentro \(valgo\)/);
+  assert.ok(e.historial[0].ratioRodillasMinimo < 0.65);
+  assert.equal(sf.calcularResumenSesionSentadillaFrontal(e.historial).valgo, 1);
+});
+test('sentadilla frontal: rodillas alineadas o un pico de 2 fotogramas no activan el aviso', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); cicloSF(e, undefined, { ratio: 0.9 });
+  frameSF(e, 1); frameSF(e, 0.6, { ratio: 0.6 }); frameSF(e, 0.4, { ratio: 0.6 });
+  for (const h of [0.3, 0.4, 0.6, 1]) frameSF(e, h);
+  assert.deepEqual(e.historial.map(r => r.errorValgo), [false, false]);
+});
+test('sentadilla frontal: tobillos demasiado juntos dejan el valgo no evaluado (ni error ni correcta)', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); cicloSF(e, undefined, { tobillosJuntos: true, ratio: 0.5 });
+  assert.equal(e.repeticiones, 1); assert.equal(e.historial[0].errorValgo, false); assert.equal(e.historial[0].evaluacionCompleta, false);
+  const s = sf.calcularResumenSesionSentadillaFrontal(e.historial); assert.equal(s.correctas, 0); assert.equal(s.noEvaluadas, 1);
+});
+test('sentadilla frontal: rodilla con visibilidad < 0,7 interrumpe y obliga a ponerse de pie', () => {
+  const e = sf.crearEstadoSentadillaFrontal(); frameSF(e, 1); frameSF(e, 0.6);
+  const r = frameSF(e, 0.4, { visRodilla: 0.5 }); assert.equal(Number.isFinite(r.alturaRelativa), false);
+  frameSF(e, 0.3); frameSF(e, 1); assert.equal(e.historial.length, 0);
+  cicloSF(e); assert.equal(e.repeticiones, 1);
+});
+test('sentadilla frontal: la sentadilla lateral original no cambia (ejercicio separado)', () => {
+  assert.notEqual(sf.analizarSentadillaFrontal, squat.analizarSentadilla);
+  const e = squat.crearEstadoSentadilla(); cicloSquat(e); assert.equal(e.historial[0].resultado, 'Correcta');
+});
+test('adaptador sentadilla frontal: bilateral y sesión completa', () => {
+  const a = adaptadores.ADAPTADORES['sentadilla-frontal'];
+  const visibles = { 23: punto(.45, .5), 24: punto(.55, .5), 25: punto(.44, .7), 26: punto(.56, .7), 27: punto(.44, .9), 28: punto(.56, .9) };
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'derecho', lienzo).faltaObligatorio, false);
+  assert.equal(adaptadores.extraerPuntos(landmarksDesde({ ...visibles, 27: punto(.44, .9, .2) }), a, 'derecho', lienzo).faltaObligatorio, true);
+  const sesion = a.crearSesion(); let ultimo;
+  for (const h of [1, 0.6, 0.3, 0.6, 1]) ultimo = sesion.analizar({ caderaIzquierda: punto(100, 200 - h * 100), rodillaIzquierda: punto(90, 200),
+    tobilloIzquierdo: punto(90, 300), caderaDerecha: punto(200, 200 - h * 100), rodillaDerecha: punto(210, 200), tobilloDerecho: punto(210, 300) });
+  assert.equal(ultimo.repeticiones, 1); assert.equal(sesion.historial()[0].resultado, 'Correcta');
+});

@@ -95,6 +95,7 @@ export const LANDMARKS_SENTADILLA = {
     cadera: 23,
     rodilla: 25,
     tobillo: 27,
+    // Talón (29/30) y punta del pie (31/32): se usan para detectar si se levanta el talón.
     talon: 29,
     puntaPie: 31
   },
@@ -133,4 +134,69 @@ export const LANDMARKS_PRESS_HOMBRO = {
     codo: 14,
     muneca: 16
   }
+};
+
+// ==================================================
+// FLEXIONES (vista lateral)
+// ==================================================
+//
+// Se analiza el lado que mira a la cámara:
+// hombro, codo y muñeca para el ángulo del codo,
+// cadera y tobillo para la alineación del cuerpo.
+//
+// IZQUIERDO: 11 hombro, 13 codo, 15 muñeca, 23 cadera, 27 tobillo
+// DERECHO:   12 hombro, 14 codo, 16 muñeca, 24 cadera, 28 tobillo
+// ==================================================
+
+export const LANDMARKS_FLEXIONES = {
+  izquierdo: { hombro: 11, codo: 13, muneca: 15, cadera: 23, tobillo: 27 },
+  derecho: { hombro: 12, codo: 14, muneca: 16, cadera: 24, tobillo: 28 }
+};
+
+
+// ==================================================
+// ZANCADA (vista lateral)
+// ==================================================
+//
+// El lado elegido es el de la pierna DELANTERA,
+// que debe quedar hacia la cámara.
+// El hombro solo se usa para la inclinación del tronco.
+//
+// IZQUIERDO: 11 hombro, 23 cadera, 25 rodilla, 27 tobillo
+// DERECHO:   12 hombro, 24 cadera, 26 rodilla, 28 tobillo
+// ==================================================
+
+export const LANDMARKS_ZANCADA = {
+  izquierdo: { hombro: 11, cadera: 23, rodilla: 25, tobillo: 27 },
+  derecho: { hombro: 12, cadera: 24, rodilla: 26, tobillo: 28 }
+};
+
+
+// ==================================================
+// ELEVACIONES LATERALES (vista frontal, bilateral)
+// ==================================================
+//
+// Como el press, se analizan los dos brazos a la vez.
+// El ángulo de cada lado es cadera-hombro-codo.
+// La muñeca no se usa.
+// ==================================================
+
+export const LANDMARKS_ELEVACIONES = {
+  izquierdo: { hombro: 11, codo: 13, cadera: 23 },
+  derecho: { hombro: 12, codo: 14, cadera: 24 }
+};
+
+
+// ==================================================
+// SENTADILLA FRONTAL (vista frontal, bilateral)
+// ==================================================
+//
+// Se usan caderas, rodillas y tobillos de los dos lados:
+// la altura de la cadera para contar y la separación
+// de rodillas y tobillos para el valgo.
+// ==================================================
+
+export const LANDMARKS_SENTADILLA_FRONTAL = {
+  izquierdo: { cadera: 23, rodilla: 25, tobillo: 27 },
+  derecho: { cadera: 24, rodilla: 26, tobillo: 28 }
 };

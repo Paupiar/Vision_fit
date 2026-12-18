@@ -1,15 +1,94 @@
-// Umbrales de detección pendientes de calibración con grabaciones reales.
+// PARÁMETROS DE TODA LA APP: todos los umbrales están aquí, en un solo sitio.
+// Se ajustaron con mis grabaciones de prueba; cambiar un número aquí cambia el análisis sin tocar la lógica.
+// CALIDAD: un punto de MediaPipe solo se usa si su visibilidad es >= 0,7 (filtro propio, más exigente que el 0,5 de MediaPipe).
+// segmentoMinimo evita dividir entre cero si dos puntos coinciden.
 export const CALIDAD = { visibilidadMinima: 0.7, segmentoMinimo: 1e-6 };
+// CURL (ángulo del codo hombro-codo-muñeca, en grados):
+// - extension 160: brazo estirado -> "preparado" (y cierre del intento al volver)
+// - inicio 140: por debajo empieza el intento (activo)
+// - flexion 50: flexión completa -> suma una repetición
+// - excursionMinima 35 y framesMovimientoMinimos 3: un intento parcial solo cuenta si se ha movido al menos 35º durante 3 fotogramas
+// - framesErrorConsecutivos 3: un aviso salta si se supera el límite 3 fotogramas seguidos
+// - desplazamientos máximos (codo y tronco), normalizados por la longitud del segmento; en vídeo son algo más tolerantes
 export const PARAMETROS_CURL = {
   extension: 160, flexion: 50, inicio: 140, excursionMinima: 35, framesErrorConsecutivos: 3, framesMovimientoMinimos: 3,
   camara: { desplazamientoMaximoCodo: 0.25, desplazamientoMaximoHombro: 0.13 },
   video: { desplazamientoMaximoCodo: 0.30, desplazamientoMaximoHombro: 0.16 },
 };
+// SENTADILLA (ángulo de la rodilla cadera-rodilla-tobillo): 160 de pie, 140 empieza, 100 profundidad suficiente.
+// inclinacionMaxima 50: grados máximos del tronco respecto a la vertical.
+// pie: el talón se da por levantado si el ángulo del pie (talón-punta) cambia >= 12º respecto al de pie, 3 fotogramas seguidos;
+// el pie solo se evalúa si se ve más largo que el 18 % de la tibia (si no, está demasiado escorzado).
 export const PARAMETROS_SENTADILLA = {
   arriba: 160, inicio: 140, abajo: 100, inclinacionMaxima: 50,
   pie: { elevacionMinima: 12, framesConsecutivos: 3, longitudMinimaRespectoTibia: 0.18 },
 };
+// PRESS DE HOMBRO (vista frontal, los dos codos): 60 abajo, 140 arriba, extensión mínima 140, intento parcial con 25º de recorrido.
+// Simetría: diferencia > 15º entre brazos en >= 20 % de los fotogramas -> aviso de descompensación.
 export const PARAMETROS_PRESS = {
   abajo: 60, arriba: 140, extensionMinima: 140, excursionMinima: 25, framesMovimientoMinimos: 3,
   diferenciaMaxima: 15, porcentajeDescompensado: 20,
+};
+// --------------------------------------------------
+// EJERCICIOS NUEVOS: TODOS LOS UMBRALES SON PROVISIONALES ("a calibrar").
+// Son valores iniciales razonados, todavía sin medir en grabaciones reales; hay que calibrarlos con unos vídeos
+// y evaluarlos con otros distintos antes de darlos por buenos.
+// --------------------------------------------------
+// FLEXIONES (vista lateral, ángulo del codo hombro-codo-muñeca, en grados). A calibrar:
+// - arriba 155: brazos extendidos -> "preparado" y cierre del intento al volver
+// - inicio 140: por debajo empieza el intento (histéresis con arriba)
+// - abajo 90: bajada suficiente -> la repetición contará al volver arriba
+// - excursionMinima 30 y framesMovimientoMinimos 3: un intento sin bajada suficiente solo se registra si se
+//   movió al menos 30º durante 3 fotogramas (si no, se descarta como ruido)
+// - inclinacionMaximaPlancha 45: la línea hombro-cadera debe estar a <= 45º de la horizontal para estar "en plancha"
+//   (evita contar flexiones de codo hechas de pie)
+// - desviacionMaximaCadera 20: la cadera es incorrecta si el ángulo hombro-cadera-tobillo se aleja más de 20º de 180º
+// - framesErrorConsecutivos 3: el aviso de cadera salta si se supera el límite 3 fotogramas seguidos
+export const PARAMETROS_FLEXIONES = {
+  arriba: 155, inicio: 140, abajo: 90, excursionMinima: 30, framesMovimientoMinimos: 3,
+  inclinacionMaximaPlancha: 45, desviacionMaximaCadera: 20, framesErrorConsecutivos: 3,
+};
+// ZANCADA (vista lateral, ángulo de la rodilla DELANTERA cadera-rodilla-tobillo, en grados). A calibrar:
+// - arriba 160: pierna delantera casi extendida -> "preparado" y cierre del intento al volver
+// - inicio 140: por debajo empieza el intento (histéresis con arriba)
+// - abajo 100: profundidad suficiente (la técnica habitual busca unos 90º; se deja margen para el ruido de MediaPipe)
+// - excursionMinima 25 y framesMovimientoMinimos 3: un intento sin profundidad solo se registra si se movió al
+//   menos 25º durante 3 fotogramas
+// - inclinacionMaxima 30: grados máximos del tronco (hombro-cadera) respecto a la vertical; más estricto que los
+//   50º de la sentadilla porque en la zancada el tronco debe ir casi vertical
+// - framesErrorConsecutivos 3: el aviso del tronco salta si se supera el límite 3 fotogramas seguidos
+export const PARAMETROS_ZANCADA = {
+  arriba: 160, inicio: 140, abajo: 100, excursionMinima: 25, framesMovimientoMinimos: 3,
+  inclinacionMaxima: 30, framesErrorConsecutivos: 3,
+};
+// ELEVACIONES LATERALES (vista frontal, los dos brazos; ángulo cadera-hombro-codo de cada lado, en grados). A calibrar:
+// - abajo 30: los dos brazos por debajo -> posición baja (inicio y cierre del intento)
+// - arriba 80: los dos brazos por encima -> altura del hombro alcanzada (la repetición contará al bajar)
+// - alturaMaxima 105: por encima, el brazo sube más allá del hombro (90º = brazo horizontal; 15º de margen)
+// - framesErrorConsecutivos 3: el aviso de altura salta si un brazo supera alturaMaxima 3 fotogramas seguidos
+// - excursionMinima 25 y framesMovimientoMinimos 3: un intento sin llegar arriba solo se registra si subió al
+//   menos 25º sobre la posición baja durante 3 fotogramas
+// - diferenciaMaxima 15 y porcentajeDescompensado 20: misma regla de simetría que el press (diferencia > 15º
+//   entre brazos en >= 20 % de los fotogramas del intento), con sus propios valores para calibrarlos por separado
+export const PARAMETROS_ELEVACIONES = {
+  abajo: 30, arriba: 80, alturaMaxima: 105, framesErrorConsecutivos: 3,
+  excursionMinima: 25, framesMovimientoMinimos: 3, diferenciaMaxima: 15, porcentajeDescompensado: 20,
+};
+// SENTADILLA FRONTAL (vista frontal). Ejercicio separado de la sentadilla lateral, que no cambia. A calibrar:
+// De frente el muslo se acerca a la cámara y el ángulo cadera-rodilla-tobillo apenas cambia en 2D, así que el
+// conteo usa la ALTURA RELATIVA DE LA CADERA: (y de la rodilla - y de la cadera) / longitud de la tibia, media de
+// los dos lados. Vale ~1 de pie y ~0 con el muslo paralelo al suelo.
+// - arriba 0.8: de pie -> "preparado" y cierre del intento al subir
+// - inicio 0.7: por debajo empieza el intento (histéresis con arriba)
+// - abajo 0.35: profundidad suficiente (cadera cerca de la altura de la rodilla)
+// - excursionMinima 0.2 y framesMovimientoMinimos 3: un intento sin profundidad solo se registra si bajó al menos
+//   0,2 durante 3 fotogramas
+// VALGO (rodillas hacia dentro): ratio = distancia horizontal entre rodillas / distancia horizontal entre tobillos.
+// - ratioMinimoRodillas 0.8: por debajo, las rodillas se han cerrado respecto a los pies
+// - framesErrorConsecutivos 3: el aviso salta si el ratio está por debajo 3 fotogramas seguidos
+// - separacionMinimaTobillos 0.5: si los tobillos están más juntos que el 50 % del ancho de caderas, el ratio no
+//   es fiable (dividiría por casi cero) y el valgo queda "no evaluado"
+export const PARAMETROS_SENTADILLA_FRONTAL = {
+  arriba: 0.8, inicio: 0.7, abajo: 0.35, excursionMinima: 0.2, framesMovimientoMinimos: 3,
+  ratioMinimoRodillas: 0.8, framesErrorConsecutivos: 3, separacionMinimaTobillos: 0.5,
 };

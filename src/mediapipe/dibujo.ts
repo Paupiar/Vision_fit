@@ -1,3 +1,5 @@
+// DIBUJO SOBRE EL CANVAS: convierte los puntos de MediaPipe a píxeles y pinta puntos y líneas (el "esqueleto")
+// encima de la imagen. Lo usan CameraPreview y VideoPreview.
 import { CALIDAD } from '../ejercicios/parametros';
 // --------------------------------------------------
 // CONFIGURACIÓN DE DIBUJO
@@ -47,6 +49,7 @@ export interface PuntoPose {
 // COMPROBAR VISIBILIDAD
 // ==================================================
 
+// Un punto se dibuja solo si está dentro de la imagen (0 a 1) y su visibilidad llega a 0,7.
 export function esLandmarkValido(
   punto: PuntoPose,
   visibilidadMinima:
@@ -88,6 +91,8 @@ export function esLandmarkValido(
 // internas reales del canvas.
 // ==================================================
 
+// CLAVE: MediaPipe da x e y normalizadas (0 a 1). Multiplicando por el ancho y alto del canvas se pasan a píxeles,
+// que es lo que usan después los ángulos y los desplazamientos.
 export function convertirAPixeles(
   punto: PuntoPose,
   canvas: HTMLCanvasElement

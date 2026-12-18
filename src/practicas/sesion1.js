@@ -1,3 +1,4 @@
+// PRÁCTICA DE JAVASCRIPT del principio del TFG (aprendizaje). La app no importa este archivo.
 console.log("=== Evaluación básica del curl ===");
 
 const visibilidadMinima = 0.7;

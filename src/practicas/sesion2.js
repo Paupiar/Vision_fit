@@ -1,3 +1,4 @@
+// PRÁCTICA DE JAVASCRIPT del principio del TFG (aprendizaje). La app no importa este archivo.
 
 const sesion = {
   ejercicio: "curl",

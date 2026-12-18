@@ -25,7 +25,12 @@
 export type EjercicioId =
   "curl" |
   "sentadilla" |
-  "press-hombro";
+  "press-hombro" |
+  // Ejercicios nuevos (umbrales provisionales, a calibrar).
+  "flexiones" |
+  "zancada" |
+  "elevaciones-laterales" |
+  "sentadilla-frontal";
 
 
 // --------------------------------------------------
@@ -101,6 +106,75 @@ export const EJERCICIOS:
 
       nombre:
         "Press de hombro",
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // FLEXIONES
+    // ------------------------------------------------
+
+    // Vista lateral, con el lado elegido mirando a la cámara.
+    {
+      id:
+        "flexiones",
+
+      nombre:
+        "Flexiones",
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // ZANCADA
+    // ------------------------------------------------
+
+    // Vista lateral, con la pierna delantera hacia la cámara.
+    {
+      id:
+        "zancada",
+
+      nombre:
+        "Zancada",
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // ELEVACIONES LATERALES
+    // ------------------------------------------------
+
+    // Vista frontal, los dos brazos a la vez.
+    {
+      id:
+        "elevaciones-laterales",
+
+      nombre:
+        "Elevaciones laterales",
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // SENTADILLA FRONTAL
+    // ------------------------------------------------
+
+    // Vista frontal. Ejercicio separado de la sentadilla
+    // lateral para no cambiar su análisis.
+    {
+      id:
+        "sentadilla-frontal",
+
+      nombre:
+        "Sentadilla frontal",
 
       disponible:
         true

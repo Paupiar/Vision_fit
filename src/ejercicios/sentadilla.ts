@@ -142,8 +142,11 @@ export interface ResultadoRepeticionSentadilla extends RegistroIntento {
 // --------------------------------------------------
 
 export interface EstadoSentadilla {
+  // Mensaje fijo tras cerrar un intento, y si se ha visto al usuario de pie (preparado) antes de empezar.
   ultimoMensaje: string;
   preparado: boolean;
+  // Avisos que no se pudieron evaluar y medición del talón: ángulo del pie de pie (referencia),
+  // elevación máxima, fotogramas seguidos con el talón levantado y si ya saltó el aviso.
   troncoNoEvaluado: boolean;
   anguloPieDePie: number | null;
   elevacionTalonMaxima: number | null;
@@ -223,6 +226,7 @@ export interface ResultadoSentadilla {
 
 export interface ResumenSesionSentadilla {
   // Repeticiones realizadas.
+  // Repeticiones en las que algo no se pudo evaluar (tronco o talón).
   noEvaluadas: number;
   total: number;
 
@@ -240,6 +244,7 @@ export interface ResumenSesionSentadilla {
   // Número de repeticiones
   // con demasiado tronco hacia delante.
   excesoInclinacionTronco: number;
+  // Repeticiones con el talón levantado y error más repetido.
   talonElevado: number;
   errorMasFrecuente: string;
 }
@@ -467,10 +472,13 @@ export function obtenerFeedbackTronco(
 // Separamos la clasificación
 // del resto del análisis para
 // mantener el código más claro.
+// Textos de los tres avisos de la sentadilla.
 const FALLO_TALON = 'Talón levantado';
 const FALLO_PROFUNDIDAD = 'Profundidad insuficiente';
 const FALLO_TRONCO = 'Exceso de inclinación del tronco';
 
+// ÁNGULO DEL PIE: inclinación de la línea talón -> punta respecto a la horizontal.
+// Si falta algún punto devuelve null (no se evalúa).
 export function calcularAnguloPie(
   talon: PuntoSentadilla | null,
   punta: PuntoSentadilla | null,
@@ -484,6 +492,7 @@ export function calcularAnguloPie(
   return Math.atan2(punta.y - talon.y, ancho) * 180 / Math.PI;
 }
 
+// Pone a cero la medición del talón para un intento nuevo.
 function reiniciarMedicionTalon(estado: EstadoSentadilla) {
   estado.elevacionTalonMaxima = null;
   estado.framesTalonElevado = 0;
@@ -496,6 +505,7 @@ function reiniciarMedicionTalon(estado: EstadoSentadilla) {
 // ANALIZAR SENTADILLA
 // --------------------------------------------------
 
+// FUNCIÓN PRINCIPAL: se llama en cada fotograma con hombro, cadera, rodilla, tobillo y el ángulo del pie.
 export function analizarSentadilla(
   estado: EstadoSentadilla,
   hombro: PuntoSentadilla | null,
@@ -540,16 +550,20 @@ export function analizarSentadilla(
   // VARIABLES DEL FRAME
   // ------------------------------------------------
 
+  // Si no se puede medir la rodilla (punto poco visible), se interrumpe el intento y se pide ponerse de pie.
   if (!Number.isFinite(anguloRodilla)) {
     interrumpirSentadilla(estado);
     return { anguloRodilla, inclinacionTronco: null, fase: estado.fase, repeticiones: estado.repeticiones,
       cambioFase: false, repeticionSumada: false, feedbackMovimiento: 'Recupera la pierna y ponte de pie',
       feedbackTronco: 'No evaluable', feedbackPie: 'No evaluable', historial: estado.historial };
   }
+  // PREPARADO: hay que verse de pie (rodilla >= 160) antes de que cuente una bajada.
+  // De pie también se guarda el ángulo del pie como referencia para el talón.
   if (anguloRodilla >= P.arriba) estado.preparado = true;
   if (estado.fase === 'arriba' && anguloRodilla >= P.arriba && Number.isFinite(anguloPie)) {
     estado.anguloPieDePie ??= anguloPie;
   }
+  // Elevación del talón = ángulo del pie ahora - ángulo del pie de pie.
   const elevacionTalon = anguloPie !== null && Number.isFinite(anguloPie) && estado.anguloPieDePie !== null
     ? anguloPie - estado.anguloPieDePie
     : null;
@@ -612,6 +626,8 @@ export function analizarSentadilla(
     estado.fase ===
     "abajo"
   ) {
+    // TALÓN: si la elevación supera 12º durante 3 fotogramas seguidos, el aviso queda marcado para el intento.
+    // Si falta el tronco o el pie en algún fotograma, ese aviso queda "no evaluado".
     estado.troncoNoEvaluado ||= inclinacionTronco === null;
     estado.pieNoEvaluado ||= elevacionTalon === null;
     if (elevacionTalon !== null) {
@@ -968,6 +984,7 @@ export function calcularResumenSesionSentadilla(
     ]),
   };
 }
+// INTERRUMPIR: descarta el ciclo en curso (por ejemplo, si se pierde la pierna) y obliga a volver a ponerse de pie.
 // Descarta un ciclo interrumpido: no permite completarlo con otro movimiento.
 export function interrumpirSentadilla(e: EstadoSentadilla) {
   e.ultimoMensaje = ''; e.fase = 'arriba'; e.preparado = false; e.profundidadAlcanzada = false;

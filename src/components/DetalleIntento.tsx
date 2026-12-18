@@ -1,3 +1,5 @@
+// DETALLE DE UN INTENTO dentro del historial: si el recorrido fue completo, si sumó al contador y qué no se pudo evaluar.
+// Con ?debugVisionFit=1 en la URL muestra además todos los datos medidos (condiciones) en JSON.
 import type { RegistroIntento } from '../ejercicios/registro';
 
 export default function DetalleIntento({ registro }: { registro: RegistroIntento }) {
