@@ -829,3 +829,7 @@ test('remo con barra: de pie (tronco casi vertical) no cuenta', () => {
   ejecutarSecuencia(d, e, construirRemo, [165, 130, 105, 85, 105, 130, 165].map(v => [v, { tronco: 10 }]));
   assert.equal(e.historial.length, 0);
 });
+
+// ---------- TIRÓN 2: REMO CON MANCUERNA A UNA MANO (lateral) ----------
+// Misma geometría que el remo con barra: en 2D se mide igual, con sus propios parámetros.
+pruebasEjercicio('remo con mancuerna', () => remo.DEFINICION_REMO_MANCUERNA, construirRemo, casosRemo('remo-mancuerna'));

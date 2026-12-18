@@ -36,7 +36,8 @@ export type EjercicioId =
   "patada-triceps" |
   "fondos" |
   "flexiones-pica" |
-  "remo-barra";
+  "remo-barra" |
+  "remo-mancuerna";
 
 
 // --------------------------------------------------
@@ -384,6 +385,29 @@ export const EJERCICIOS:
 
       icono: "⇠",
       descripcion: "Recorrido y tronco estable",
+      usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // REMO CON MANCUERNA (tiron). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "remo-mancuerna",
+
+      grupo:
+        "tiron",
+
+      nombre:
+        "Remo con mancuerna",
+
+      icono: "↜",
+      descripcion: "Remo a una mano, tronco estable",
       usaLado: true,
 
       disponible:

@@ -9,7 +9,7 @@
 // parámetros para calibrarlos por separado. La rotación del tronco (típica del remo a una mano) no se puede medir
 // de lado porque va hacia la cámara.
 // UMBRALES PROVISIONALES (a calibrar): PARAMETROS_REMO_BARRA y PARAMETROS_REMO_MANCUERNA en parametros.ts.
-import { PARAMETROS_REMO_BARRA } from './parametros';
+import { PARAMETROS_REMO_BARRA, PARAMETROS_REMO_MANCUERNA } from './parametros';
 import { anguloPuntos, inclinacionTronco } from './motorEjercicio';
 import type { DefinicionEjercicio, UmbralesConteo } from './motorEjercicio';
 import type { EjercicioId } from './tipos';
@@ -39,3 +39,5 @@ export function crearDefinicionRemo(id: EjercicioId, P: ParametrosRemo): Definic
 }
 
 export const DEFINICION_REMO_BARRA = crearDefinicionRemo('remo-barra', PARAMETROS_REMO_BARRA);
+// Remo con mancuerna a una mano: mismo análisis, lado = brazo que trabaja.
+export const DEFINICION_REMO_MANCUERNA = crearDefinicionRemo('remo-mancuerna', PARAMETROS_REMO_MANCUERNA);

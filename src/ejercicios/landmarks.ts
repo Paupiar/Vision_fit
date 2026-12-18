@@ -278,3 +278,11 @@ export const LANDMARKS_REMO = {
   izquierdo: { hombro: 11, codo: 13, muneca: 15, cadera: 23 },
   derecho: { hombro: 12, codo: 14, muneca: 16, cadera: 24 }
 };
+
+
+// ==================================================
+// REMO CON MANCUERNA A UNA MANO (vista lateral)
+// ==================================================
+// Usa los mismos puntos que el remo con barra (LANDMARKS_REMO);
+// el lado elegido es el del brazo que trabaja.
+// ==================================================

@@ -145,3 +145,11 @@ export const PARAMETROS_REMO_BARRA = {
   conteo: { reposo: 150, inicio: 135, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 },
   inclinacionMinimaTronco: 30, subidaMaximaTronco: 15, framesErrorConsecutivos: 3,
 };
+// REMO CON MANCUERNA A UNA MANO (lateral, ángulo del codo). Mismos valores iniciales que el remo con barra, en
+// un bloque propio para calibrarlos por separado (con apoyo en banco el tronco suele ir más horizontal). A calibrar:
+// - conteo: reposo >= 150, inicio <= 135, objetivo <= 90; excursión mínima 30º
+// - inclinacionMinimaTronco 30, subidaMaximaTronco 15, framesErrorConsecutivos 3
+export const PARAMETROS_REMO_MANCUERNA = {
+  conteo: { reposo: 150, inicio: 135, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 },
+  inclinacionMinimaTronco: 30, subidaMaximaTronco: 15, framesErrorConsecutivos: 3,
+};
