@@ -1222,6 +1222,13 @@ function App() {
 
                     type="button"
 
+                    // Accesibilidad: el lector de pantalla anuncia qué ejercicio está seleccionado.
+                    aria-pressed={
+
+                      seleccionado
+
+                    }
+
                     disabled={
 
                       !ejercicio.disponible
@@ -1354,6 +1361,14 @@ function App() {
 
                 type="button"
 
+                // Accesibilidad: anuncia qué lado está seleccionado.
+
+                aria-pressed={
+
+                  ladoSeleccionado === "izquierdo"
+
+                }
+
                 onClick={
 
                   function () {
@@ -1389,6 +1404,14 @@ function App() {
               <button
 
                 type="button"
+
+                // Accesibilidad: anuncia qué lado está seleccionado.
+
+                aria-pressed={
+
+                  ladoSeleccionado === "derecho"
+
+                }
 
                 onClick={
 
