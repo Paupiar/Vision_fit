@@ -758,3 +758,22 @@ pruebasEjercicio('patada de tríceps', () => patada.DEFINICION_PATADA_TRICEPS, c
       noEvaluado: [90, 115, [135, { cadera: false }], 155, 135, 115, 90] },
   ],
 });
+
+// ---------- EMPUJE 4: FONDOS EN PARALELAS (lateral) ----------
+// Hombro en (0,0), codo detrás y debajo, muñeca según el ángulo del codo, cadera con inclinación `tronco` (20º).
+const fondos = cargarPerezoso('../.test-build/ejercicios/fondos.js');
+function construirFondos(a, { tronco = 20, cadera = true, perdida = false }) {
+  const h = punto(0, 0), c = punto(-10, 50, perdida ? 0.5 : 1);
+  return { hombro: h, codo: c, muneca: tercerPunto(h, c, a),
+    cadera: cadera ? punto(100 * Math.sin(rad(tronco)), 100 * Math.cos(rad(tronco))) : null };
+}
+pruebasEjercicio('fondos', () => fondos.DEFINICION_FONDOS, construirFondos, {
+  id: 'fondos', grupo: 'empuje',
+  completa: [165, 135, 110, 90, 110, 135, 165],
+  parcial: [165, 135, 115, 105, 115, 135, 165],
+  avisos: [
+    { id: 'tronco', activa: [165, [135, { tronco: 55 }], [110, { tronco: 55 }], [90, { tronco: 55 }], 110, 135, 165],
+      noActiva: [165, [135, { tronco: 55 }], [110, { tronco: 55 }], [90, { tronco: 40 }], 110, 135, 165],
+      noEvaluado: [165, 135, [110, { cadera: false }], 90, 110, 135, 165] },
+  ],
+});

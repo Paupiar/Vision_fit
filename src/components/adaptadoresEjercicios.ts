@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_FONDOS } from '../ejercicios/fondos';
+import { LANDMARKS_FONDOS } from '../ejercicios/landmarks';
 import { DEFINICION_PATADA_TRICEPS } from '../ejercicios/patadaTriceps';
 import { LANDMARKS_PATADA_TRICEPS } from '../ejercicios/landmarks';
 import { DEFINICION_ELEVACIONES_FRONTALES } from '../ejercicios/elevacionesFrontales';
@@ -372,6 +374,21 @@ const ADAPTADOR_PATADA_TRICEPS = adaptadorDesdeDefinicion(DEFINICION_PATADA_TRIC
   mensajeInicial: 'Colócate de lado y muestra el brazo y la cadera',
 });
 
+// FONDOS EN PARALELAS (lateral)
+const ADAPTADOR_FONDOS = adaptadorDesdeDefinicion(DEFINICION_FONDOS, {
+  nombre: 'fondos', puntos: lado => LANDMARKS_FONDOS[lado],
+  obligatorios: ['hombro', 'codo', 'muneca'],
+  conexiones: [['hombro', 'codo'], ['codo', 'muneca'], ['hombro', 'cadera']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de los fondos.',
+  instrucciones: ['Coloca la cámara de lado, a la altura de las paralelas, a unos 2-3 metros.',
+    'El lado elegido debe mirar a la cámara: hombro, codo, muñeca y cadera visibles.',
+    'Comprueba que las barras no tapan el codo.',
+    'Empieza arriba, con los brazos extendidos.'],
+  valorDetalle: lado => `Lado ${lado}`,
+  mensajeCuentaAtras: 'Sujétate arriba con los brazos extendidos. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra el brazo y la cadera',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -381,6 +398,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'extension-triceps': ADAPTADOR_EXTENSION_TRICEPS,
   'elevaciones-frontales': ADAPTADOR_ELEVACIONES_FRONTALES,
   'patada-triceps': ADAPTADOR_PATADA_TRICEPS,
+  'fondos': ADAPTADOR_FONDOS,
 };
 
 // ==================================================

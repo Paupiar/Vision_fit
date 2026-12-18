@@ -33,7 +33,8 @@ export type EjercicioId =
   "sentadilla-frontal" |
   "extension-triceps" |
   "elevaciones-frontales" |
-  "patada-triceps";
+  "patada-triceps" |
+  "fondos";
 
 
 // --------------------------------------------------
@@ -312,6 +313,29 @@ export const EJERCICIOS:
 
       icono: "↩",
       descripcion: "Extensión del codo con el brazo fijo",
+      usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // FONDOS EN PARALELAS (empuje). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "fondos",
+
+      grupo:
+        "empuje",
+
+      nombre:
+        "Fondos en paralelas",
+
+      icono: "⥥",
+      descripcion: "Bajada y tronco",
       usaLado: true,
 
       disponible:

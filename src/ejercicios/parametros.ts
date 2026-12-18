@@ -120,3 +120,11 @@ export const PARAMETROS_PATADA_TRICEPS = {
   conteo: { reposo: 100, inicio: 110, objetivo: 150, excursionMinima: 25, framesMovimientoMinimos: 3 },
   giroMaximoBrazo: 20, inclinacionMinimaTronco: 30, framesErrorConsecutivos: 3,
 };
+// FONDOS EN PARALELAS (lateral, ángulo del codo). A calibrar:
+// - conteo: reposo >= 150 (brazos extendidos), inicio <= 140, objetivo <= 95 (codos a unos 90º); excursión mínima 30º
+// - inclinacionMaximaTronco 45: por encima, el tronco se inclina demasiado hacia delante
+// - framesErrorConsecutivos 3: persistencia del aviso
+export const PARAMETROS_FONDOS = {
+  conteo: { reposo: 150, inicio: 140, objetivo: 95, excursionMinima: 30, framesMovimientoMinimos: 3 },
+  inclinacionMaximaTronco: 45, framesErrorConsecutivos: 3,
+};
