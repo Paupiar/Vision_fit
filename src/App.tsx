@@ -30,6 +30,10 @@ import "./App.css";
 
 // --------------------------------------------------
 
+// Pictogramas SVG y mapa único de presentación (descripción, cámara y figura de cada ejercicio).
+import Pictograma, { IlustracionCamara } from "./components/Pictograma";
+import { PRESENTACION_EJERCICIOS } from "./components/presentacionEjercicios";
+
 import CameraPreview
 
   from "./components/CameraPreview";
@@ -95,121 +99,6 @@ import type {
 const MOSTRAR_BOTON_METRICAS_RENDIMIENTO =
 
   false;
-
-// Icono y descripción corta de cada ejercicio para las tarjetas de la pantalla de inicio.
-function obtenerIconoEjercicio(
-
-  ejercicio: EjercicioId
-
-) {
-
-  // Los ejercicios Push / Pull / Legs nuevos traen su icono en tipos.ts.
-  const definido = EJERCICIOS.find(function (e) { return e.id === ejercicio; })?.icono;
-
-  if (definido) {
-
-    return definido;
-
-  }
-
-  if (ejercicio === "curl") {
-
-    return "↗";
-
-  }
-
-  if (ejercicio === "sentadilla") {
-
-    return "↓";
-
-  }
-
-  // Ejercicios nuevos.
-
-  if (ejercicio === "flexiones") {
-
-    return "⇣";
-
-  }
-
-  if (ejercicio === "zancada") {
-
-    return "⤓";
-
-  }
-
-  if (ejercicio === "elevaciones-laterales") {
-
-    return "⟷";
-
-  }
-
-  if (ejercicio === "sentadilla-frontal") {
-
-    return "⇊";
-
-  }
-
-  return "↑";
-
-}
-
-function obtenerDescripcionEjercicio(
-
-  ejercicio: EjercicioId
-
-) {
-
-  // Los ejercicios Push / Pull / Legs nuevos traen su descripción en tipos.ts.
-  const definida = EJERCICIOS.find(function (e) { return e.id === ejercicio; })?.descripcion;
-
-  if (definida) {
-
-    return definida;
-
-  }
-
-  if (ejercicio === "curl") {
-
-    return "Control del brazo y del codo";
-
-  }
-
-  if (ejercicio === "sentadilla") {
-
-    return "Profundidad y alineación";
-
-  }
-
-  // Ejercicios nuevos (umbrales provisionales, a calibrar).
-
-  if (ejercicio === "flexiones") {
-
-    return "Bajada y alineación de la cadera";
-
-  }
-
-  if (ejercicio === "zancada") {
-
-    return "Profundidad y tronco vertical";
-
-  }
-
-  if (ejercicio === "elevaciones-laterales") {
-
-    return "Altura y simetría de los brazos";
-
-  }
-
-  if (ejercicio === "sentadilla-frontal") {
-
-    return "Rodillas alineadas (valgo)";
-
-  }
-
-  return "Simetría y recorrido";
-
-}
 
 // Pasos del asistente de la pantalla de inicio.
 type Paso = 1 | 2 | 3;
@@ -1231,6 +1120,7 @@ function App() {
                   <button key={grupo.id} type="button" aria-pressed={activo}
                     className={"segmented-option" + (activo ? " is-active" : "")}
                     onClick={function () { setGrupoVisible(grupo.id); }}>
+                    <Pictograma icono={grupo.id} className="segmented-icon" />
                     <span className="segmented-name">{grupo.nombre}</span>
                     <span className="segmented-english" lang="en">{grupo.nombreIngles}</span>
                   </button>
@@ -1248,13 +1138,13 @@ function App() {
                     <button type="button" aria-pressed={seleccionado} disabled={!ejercicio.disponible}
                       className={"choice-card exercise-card" + (seleccionado ? " is-selected" : "")}
                       onClick={function () { elegirEjercicio(ejercicio.id); }}>
-                      <span className="choice-card-icon" aria-hidden="true">
-                        {obtenerIconoEjercicio(ejercicio.id)}
+                      <span className="choice-card-icon">
+                        <Pictograma ejercicio={ejercicio.id} />
                       </span>
                       <span className="choice-card-copy">
                         <strong>{ejercicio.nombre}</strong>
                         <span>
-                          {ejercicio.disponible ? obtenerDescripcionEjercicio(ejercicio.id) : "Disponible próximamente"}
+                          {ejercicio.disponible ? PRESENTACION_EJERCICIOS[ejercicio.id].descripcion : "Disponible próximamente"}
                         </span>
                       </span>
                     </button>
@@ -1279,8 +1169,11 @@ function App() {
                   <button key={lado} type="button" aria-pressed={seleccionado}
                     className={"choice-card choice-card-large side-card" + (seleccionado ? " is-selected" : "")}
                     onClick={function () { elegirLado(lado); }}>
-                    <span className="choice-card-icon choice-card-icon-large" aria-hidden="true">
-                      {lado === "izquierdo" ? "←" : "→"}
+                    {/* Pictograma del ejercicio, reflejado para el lado izquierdo. */}
+                    <span className="choice-card-icon choice-card-icon-large">
+                      {ejercicioSeleccionado !== null
+                        ? <Pictograma ejercicio={ejercicioSeleccionado} reflejar={lado === "izquierdo"} />
+                        : <Pictograma icono={lado} />}
                     </span>
                     <span className="choice-card-copy">
                       <strong>{lado === "izquierdo" ? "Izquierdo" : "Derecho"}</strong>
@@ -1303,16 +1196,25 @@ function App() {
               <button type="button" aria-pressed={mostrarCamara}
                 className={"choice-card choice-card-large source-card" + (mostrarCamara ? " is-selected" : "")}
                 onClick={cambiarCamara}>
-                <span className="choice-card-icon choice-card-icon-large" aria-hidden="true">◉</span>
+                <span className="choice-card-icon choice-card-icon-large">
+                  <Pictograma icono="camara" />
+                </span>
                 <span className="choice-card-copy">
                   <strong>{mostrarCamara ? "Cámara activa" : "Usar cámara"}</strong>
                   <span>Analiza el movimiento en directo</span>
+                </span>
+                {/* Colocación de la cámara según el texto de preparación del ejercicio (de lado o de frente). */}
+                <span className="source-card-placement">
+                  <IlustracionCamara vista={PRESENTACION_EJERCICIOS[ejercicioSeleccionado].camara} />
+                  <span>{PRESENTACION_EJERCICIOS[ejercicioSeleccionado].camara === "lateral" ? "Cámara de lado" : "Cámara de frente"}</span>
                 </span>
               </button>
               <button type="button"
                 className={"choice-card choice-card-large source-card" + (urlVideo !== null ? " is-selected" : "")}
                 onClick={abrirSelectorVideo}>
-                <span className="choice-card-icon choice-card-icon-large" aria-hidden="true">▶</span>
+                <span className="choice-card-icon choice-card-icon-large">
+                  <Pictograma icono="video" />
+                </span>
                 <span className="choice-card-copy">
                   <strong>Subir un vídeo</strong>
                   <span>Analiza una grabación guardada</span>

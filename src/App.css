@@ -534,6 +534,38 @@ button.wizard-step-control {
   padding: var(--vf-space-3) var(--vf-space-4);
 }
 
+/* ---------- Pictogramas dentro de los controles ---------- */
+.segmented-icon {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 2px;
+}
+
+/* Colocación de la cámara dentro de la tarjeta "Usar cámara". */
+.source-card {
+  flex-wrap: wrap;
+}
+
+.source-card-placement {
+  display: flex;
+  align-items: center;
+  gap: var(--vf-space-3);
+  margin-left: auto;
+  color: var(--vf-text-muted);
+  font-size: var(--vf-fs-14);
+}
+
+.source-card-placement svg {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 42px;
+  color: var(--vf-accent);
+}
+
+.wizard-panel.is-compact .source-card-placement {
+  display: none;
+}
+
 /* ---------- Puntos de ruptura del asistente ---------- */
 @media (min-width: 640px) {
   .exercise-grid,
