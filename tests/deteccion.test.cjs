@@ -926,3 +926,25 @@ pruebasEjercicio('sentadilla búlgara', () => bulgara.DEFINICION_SENTADILLA_BULG
       noEvaluado: [170, 135, [115, { hombro: false }], 95, 115, 135, 170] },
   ],
 });
+
+// ---------- PIERNAS 2: PESO MUERTO RUMANO (lateral) ----------
+// Cadera en (0,0), rodilla debajo, hombro colocado para que hombro-cadera-rodilla = a, tobillo según el ángulo de
+// la rodilla (`rodilla`, 170 por defecto) y muñeca bajo el hombro separada del tobillo `barra` tibias en horizontal.
+const rumano = cargarPerezoso('../.test-build/ejercicios/pesoMuertoRumano.js');
+function construirRumano(a, { rodilla = 170, barra = 0, muneca = true, perdida = false }) {
+  const c = punto(0, 0), r = punto(0, 100), t = tercerPunto(c, r, rodilla), h = tercerPunto(r, c, a);
+  return { hombro: h, cadera: { ...c, visibility: perdida ? 0.5 : 1 }, rodilla: r, tobillo: t,
+    muneca: muneca ? punto(t.x + barra * 100, h.y + 60) : null };
+}
+pruebasEjercicio('peso muerto rumano', () => rumano.DEFINICION_PESO_MUERTO_RUMANO, construirRumano, {
+  id: 'peso-muerto-rumano', grupo: 'piernas',
+  completa: [175, 145, 125, 105, 125, 145, 175],
+  parcial: [175, 145, 125, 120, 125, 145, 175],
+  avisos: [
+    { id: 'rodilla', activa: [175, [145, { rodilla: 120 }], [125, { rodilla: 120 }], [105, { rodilla: 120 }], 125, 145, 175],
+      noActiva: [175, [145, { rodilla: 120 }], [125, { rodilla: 120 }], [105, { rodilla: 150 }], 125, 145, 175] },
+    { id: 'barra', activa: [175, [145, { barra: 0.8 }], [125, { barra: 0.8 }], [105, { barra: 0.8 }], 125, 145, 175],
+      noActiva: [175, [145, { barra: 0.8 }], [125, { barra: 0.8 }], [105, { barra: 0.3 }], 125, 145, 175],
+      noEvaluado: [175, 145, [125, { muneca: false }], 105, 125, 145, 175] },
+  ],
+});

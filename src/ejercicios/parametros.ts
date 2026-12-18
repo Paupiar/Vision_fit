@@ -185,3 +185,12 @@ export const PARAMETROS_SENTADILLA_BULGARA = {
   conteo: { reposo: 155, inicio: 140, objetivo: 100, excursionMinima: 30, framesMovimientoMinimos: 3 },
   inclinacionMaximaTronco: 35, framesErrorConsecutivos: 3,
 };
+// PESO MUERTO RUMANO (lateral, ángulo de la cadera hombro-cadera-rodilla). A calibrar:
+// - conteo: reposo >= 160 (de pie), inicio <= 150, objetivo <= 115 (tronco bien inclinado); excursión mínima 25º
+// - anguloMinimoRodilla 140: por debajo, las rodillas se flexionan demasiado (sentadilla)
+// - separacionMaximaBarra 0,5: distancia horizontal muñeca-tobillo en tibias
+// - framesErrorConsecutivos 3: persistencia de los avisos
+export const PARAMETROS_PESO_MUERTO_RUMANO = {
+  conteo: { reposo: 160, inicio: 150, objetivo: 115, excursionMinima: 25, framesMovimientoMinimos: 3 },
+  anguloMinimoRodilla: 140, separacionMaximaBarra: 0.5, framesErrorConsecutivos: 3,
+};

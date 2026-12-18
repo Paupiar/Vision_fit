@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_PESO_MUERTO_RUMANO } from '../ejercicios/pesoMuertoRumano';
+import { LANDMARKS_PESO_MUERTO_RUMANO } from '../ejercicios/landmarks';
 import { DEFINICION_SENTADILLA_BULGARA } from '../ejercicios/sentadillaBulgara';
 import { LANDMARKS_SENTADILLA_BULGARA } from '../ejercicios/landmarks';
 import { DEFINICION_JALON_PECHO } from '../ejercicios/jalonPecho';
@@ -505,6 +507,20 @@ const ADAPTADOR_SENTADILLA_BULGARA = adaptadorDesdeDefinicion(DEFINICION_SENTADI
   mensajeInicial: 'Colócate de lado y muestra la pierna delantera',
 });
 
+// PESO MUERTO RUMANO (lateral)
+const ADAPTADOR_PESO_MUERTO_RUMANO = adaptadorDesdeDefinicion(DEFINICION_PESO_MUERTO_RUMANO, {
+  nombre: 'peso muerto rumano', puntos: lado => LANDMARKS_PESO_MUERTO_RUMANO[lado],
+  obligatorios: ['hombro', 'cadera', 'rodilla', 'tobillo'],
+  conexiones: [['hombro', 'cadera'], ['cadera', 'rodilla'], ['rodilla', 'tobillo'], ['hombro', 'muneca']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis del peso muerto rumano.',
+  instrucciones: ['Coloca la cámara de lado, a la altura de la cadera, a unos 2-3 metros.',
+    'Encuadra el cuerpo entero: hombro, muñeca, cadera, rodilla y tobillo visibles.',
+    'Empieza de pie con la barra o las mancuernas delante de los muslos.'],
+  valorDetalle: lado => `Lado ${lado}`,
+  mensajeCuentaAtras: 'Ponte de pie con la barra en las manos. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra el cuerpo entero',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -522,6 +538,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'remo-invertido': ADAPTADOR_REMO_INVERTIDO,
   'jalon-pecho': ADAPTADOR_JALON_PECHO,
   'sentadilla-bulgara': ADAPTADOR_SENTADILLA_BULGARA,
+  'peso-muerto-rumano': ADAPTADOR_PESO_MUERTO_RUMANO,
 };
 
 // ==================================================

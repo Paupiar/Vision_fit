@@ -41,7 +41,8 @@ export type EjercicioId =
   "dominadas" |
   "remo-invertido" |
   "jalon-pecho" |
-  "sentadilla-bulgara";
+  "sentadilla-bulgara" |
+  "peso-muerto-rumano";
 
 
 // --------------------------------------------------
@@ -504,6 +505,29 @@ export const EJERCICIOS:
 
       icono: "🪑",
       descripcion: "Rodilla de lado; tronco",
+      usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // PESO MUERTO RUMANO (piernas). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "peso-muerto-rumano",
+
+      grupo:
+        "piernas",
+
+      nombre:
+        "Peso muerto rumano",
+
+      icono: "🏋️",
+      descripcion: "Cadera de lado; rodillas y barra",
       usaLado: true,
 
       disponible:
