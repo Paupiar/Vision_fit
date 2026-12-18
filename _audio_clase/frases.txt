@@ -1,0 +1,70 @@
+﻿s00_0|Hola, Pau. Hoy vamos a entender Visión Fit por dentro, para que el tribunal no te pille por sorpresa.
+s00_1|Tres partes: tu código, la geometría que usa y los números clave que conviene saberse.
+s01_0|Primero, el mapa. App punto t s x es la pantalla de inicio: guarda qué ejercicio, qué lado y qué fuente has elegido.
+s01_1|Camera Preview y Video Preview coordinan la imagen. Los dos usan el mismo detector, que se crea en pose punto t s.
+s01_2|Los puntos van al analizador de cada ejercicio: curl punto t s, sentadilla punto t s o press hombro punto t s. Ahí están las fases, el conteo y los avisos.
+s01_3|Y Resultado Sesión y Detalle Intento solo enseñan lo que guardó el analizador.
+s01_4|Quédate con esta frase: el detector da posiciones, el analizador decide y la interfaz lo enseña.
+s02_0|Abre pose punto t s. Primero carga el motor guasm de Media Pipe desde jota ese delívr. Fíjate en el arroba latest: siempre pide la última versión.
+s02_1|Después crea el pose landmarker con el modelo Lite, el más ligero, para que vaya fluido en el navegador.
+s02_2|running mode vídeo, porque analizas una secuencia con marcas de tiempo, tanto en cámara como en vídeo.
+s02_3|num poses 1: solo busca a una persona.
+s02_4|Y tres confianzas a 0,5 dentro de Media Pipe. Tu filtro de visibilidad de 0,7 viene después, en parámetros punto t s.
+s03_0|Ahora el bucle. request animation frame llama a tu función justo antes de que el navegador pinte el siguiente fotograma.
+s03_1|En Video Preview, la línea clave es pose landmarker punto detect for video, con el vídeo y la marca de tiempo.
+s03_2|Devuelve landmarks. Te quedas con landmarks de cero: la primera persona, con sus 33 puntos.
+s03_3|convertir a píxeles multiplica x por el ancho del canvas e y por el alto. En la parte dos vemos por qué.
+s03_4|punto válido descarta lo dudoso: valores no finitos o visibilidad por debajo de 0,7.
+s03_5|Si falta hombro, codo o muñeca, interrumpir curl corta el intento y la app pide extender el brazo.
+s03_6|Si todo va bien, analizar frame curl decide, se dibuja el esqueleto y se pide el siguiente fotograma.
+s04_0|En Video Preview, antes de analizar cada fotograma, compruebas el estado del vídeo.
+s04_1|Si está en pausa, el bucle se para, pero el estado se conserva: al reanudar sigues donde ibas.
+s04_2|Si mueves la barra, on seeked llama a manejar seek vídeo y el análisis se reinicia. Así no se mezclan repeticiones de dos tramos.
+s04_3|Y al terminar el vídeo, el bucle se para y el resumen se queda.
+s05_0|Ahora el cerebro: curl punto t s. Mira este brazo y el estado que guarda la función analizar frame curl.
+s05_1|Con el brazo a 160 grados o más, preparado pasa a true y se toman las referencias del codo y del tronco.
+s05_2|Al bajar de 140, el intento se activa: empiezas a vigilar el recorrido y los avisos.
+s05_3|Al llegar a 50, la fase pasa de abajo a arriba y repeticiones suma uno. Solo una vez.
+s05_4|Aunque mantengas el brazo arriba muchos fotogramas, no vuelve a sumar, porque la fase ya es arriba. Eso es la máquina de estados.
+s05_5|Al volver a 160, cerrar intento guarda el intento en el historial con sus errores.
+s05_6|Si solo subes hasta 100 y vuelves, no suma, pero se guarda como rango de movimiento incompleto, porque te moviste más de 35 grados.
+s06_0|A la vez, en cada fotograma calculas de ce: cuánto se ha desplazado el codo respecto al hombro.
+s06_1|Si de ce pasa de 0,25 en cámara, o de 0,30 en vídeo, frames codo suma uno. Si vuelve por debajo, se pone a cero.
+s06_2|Con tres fotogramas seguidos, error codo repetición se queda en true y el intento se guarda con ese aviso.
+s06_3|Lo mismo con el tronco, con 0,13 y 0,16. Y si no se ve la cadera, el tronco queda sin evaluar y el intento no puede ser Correcta.
+s07_0|Segunda parte: la geometría. La función angulo, en registro punto t s, recibe tres puntos: hombro, codo y muñeca. El codo es el vértice.
+s07_1|Un ejemplo. Hombro en 100, 100. Codo en 100, 200. Muñeca en 170, 200. Ojo: en una imagen, la y crece hacia abajo.
+s07_2|atan dos da el ángulo de un vector respecto al eje horizontal. El vector del codo al hombro apunta hacia arriba: menos 90 grados.
+s07_3|El del codo a la muñeca apunta a la derecha: 0 grados.
+s07_4|Restas y tomas el valor absoluto: 90. Si saliera más de 180, te quedas con 360 menos eso. Resultado: 90 grados, un ángulo recto.
+s07_5|Con el brazo estirado sale 180. Por eso tus umbrales son 160 para extendido y 50 para flexionado.
+s08_0|Media Pipe da x e y entre 0 y 1, cada una por separado.
+s08_1|Pero un vídeo de 1920 por 1080 no es cuadrado: 0,1 en x son 192 píxeles, y 0,1 en y son 108.
+s08_2|Si calculas ángulos con los valores de 0 a 1, deformas la imagen y los ángulos salen mal. Por eso convertir a píxeles multiplica por el ancho y el alto.
+s09_0|Para el codo no basta un ángulo: quieres saber si se ha movido. Al empezar, guardas la referencia: dónde estaba el codo respecto al hombro.
+s09_1|Ejemplo: al principio, el codo está 100 píxeles por debajo del hombro. Durante el curl, se ha ido 25 píxeles hacia delante.
+s09_2|La diferencia mide 25. La divides por la longitud de referencia, que es 100. De vale 0,25: justo el límite en cámara.
+s09_3|¿Por qué dividir? Porque así da igual lo lejos que estés de la cámara: un cuarto del segmento siempre es 0,25.
+s09_4|En el código es la función desplazamiento de curl punto t s, con math punto hypot.
+s10_0|Sentadilla: el tronco se mide como el ángulo de la línea hombro cadera respecto a la vertical. Más de 50 grados, aviso.
+s10_1|El talón: la inclinación de la línea talón punta respecto al inicio. Si sube 12 grados o más durante 3 fotogramas, talón levantado.
+s10_2|Y solo se mide si el pie se ve de lado: la distancia entre talón y punta tiene que superar el 18 por ciento de la tibia.
+s10_3|Press: comparas los ángulos de los dos codos. Si se diferencian más de 15 grados en al menos el 20 por ciento del intento, descompensación.
+s11_0|Ahora el límite. Usas solo x e y: es una foto plana del movimiento.
+s11_1|De lado, el brazo se ve entero y el ángulo que mides es el real.
+s11_2|Si te giras hacia la cámara, el brazo se ve más corto y el ángulo de la imagen ya no es el real.
+s11_3|Por eso pides vista lateral en curl y sentadilla, y frontal en press. Para mejorarlo: los world landmarks en 3D, que no usaste, o más cámaras.
+s12_0|Tercera parte: los números. Media Pipe: 33 puntos, modelo Lite, modo vídeo y una sola persona.
+s12_1|Confianzas de 0,5 dentro de Media Pipe, y tu filtro de visibilidad de 0,7 en parámetros punto t s. La librería es tasks vision uno punto cero punto uno.
+s13_0|Para los umbrales, memoriza tres series. Curl: 160, 140, 50. Preparado, inicio y flexión.
+s13_1|Sentadilla: 160, 140, 100. Arriba, empieza la bajada y profundidad.
+s13_2|Press: 60 abajo y 140 arriba, con los dos brazos a la vez.
+s13_3|Debajo, el resto: los desplazamientos del curl, el tronco a 50 grados, el talón a 12 y la descompensación de 15 grados en el 20 por ciento.
+s14_0|Evaluación: 12 vídeos tuyos. Cinco de curl, cuatro de sentadilla y tres de press.
+s14_1|51 movimientos vistos y 49 registrados. Coinciden en 10 de 12 vídeos. Las dos diferencias, en curl: 22 frente a 20.
+s14_2|Correctos: 33 a ojo y 31 según la app. 28 de 28 tests y 3 navegadores.
+s14_3|Y el rendimiento inicial: 15,6 fotogramas por segundo y 65 milisegundos de inferencia en curl.
+s15_0|Repaso en tres frases.
+s15_1|Uno: el detector da posiciones, el analizador decide y la interfaz enseña.
+s15_2|Dos: los ángulos se calculan con atan dos sobre píxeles, y los desplazamientos se dividen por la longitud del segmento.
+s15_3|Tres: curl 160, 140, 50. Sentadilla 160, 140, 100. Press 60 y 140. Mucha suerte en la defensa.
