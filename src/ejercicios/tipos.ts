@@ -84,6 +84,13 @@ export interface Ejercicio {
   // (empuje, tirón o piernas).
   grupo: GrupoEjercicioId;
 
+  // Opcionales, solo para los ejercicios Push / Pull / Legs nuevos
+  // (los anteriores tienen su icono y descripción en App.tsx):
+  // icono de la tarjeta, descripción corta y si hay que elegir lado.
+  icono?: string;
+  descripcion?: string;
+  usaLado?: boolean;
+
   // Indica si el ejercicio
   // puede utilizarse actualmente.
   disponible: boolean;

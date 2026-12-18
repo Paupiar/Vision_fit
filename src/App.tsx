@@ -101,6 +101,15 @@ function obtenerIconoEjercicio(
 
 ) {
 
+  // Los ejercicios Push / Pull / Legs nuevos traen su icono en tipos.ts.
+  const definido = EJERCICIOS.find(function (e) { return e.id === ejercicio; })?.icono;
+
+  if (definido) {
+
+    return definido;
+
+  }
+
   if (ejercicio === "curl") {
 
     return "↗";
@@ -148,6 +157,15 @@ function obtenerDescripcionEjercicio(
   ejercicio: EjercicioId
 
 ) {
+
+  // Los ejercicios Push / Pull / Legs nuevos traen su descripción en tipos.ts.
+  const definida = EJERCICIOS.find(function (e) { return e.id === ejercicio; })?.descripcion;
+
+  if (definida) {
+
+    return definida;
+
+  }
 
   if (ejercicio === "curl") {
 
@@ -386,7 +404,14 @@ function App() {
     // Zancada: el lado es el de la pierna delantera.
     ejercicioSeleccionado ===
 
-      "zancada";
+      "zancada" ||
+
+    // Ejercicios Push / Pull / Legs nuevos: lo indica usaLado en tipos.ts.
+    EJERCICIOS.some(function (e) {
+
+      return e.id === ejercicioSeleccionado && e.usaLado === true;
+
+    });
 
   // ==================================================
 

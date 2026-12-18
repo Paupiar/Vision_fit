@@ -555,3 +555,78 @@ test('grupos: cada ejercicio pertenece a un grupo existente y ningún grupo qued
   assert.deepEqual(de('tiron'), ['curl']);
   assert.deepEqual(de('piernas'), ['sentadilla', 'zancada', 'sentadilla-frontal']);
 });
+
+// ==================================================
+// MOTOR COMÚN DE LOS EJERCICIOS PUSH / PULL / LEGS NUEVOS
+// ==================================================
+// Definiciones de prueba mínimas: la medida principal es p.v.x y la del aviso p.w.x (null si falta el punto w).
+const motor = cargarPerezoso('../.test-build/ejercicios/motorEjercicio.js');
+function definicionPrueba({ sentido = 'baja', reglas, postura, referencias } = {}) {
+  const baja = sentido === 'baja';
+  return { id: 'flexiones', principal: { etiqueta: 'Medida', unidad: '°', sentido, medir: p => p.v ? p.v.x : NaN },
+    umbrales: baja ? { reposo: 150, inicio: 130, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 }
+      : { reposo: 30, inicio: 40, objetivo: 80, excursionMinima: 25, framesMovimientoMinimos: 3 },
+    textoRecorrido: 'Recorrido insuficiente', postura, referencias, reglas: reglas ?? [],
+    textos: { preparar: 'prep', empezar: 'emp', moviendo: 'mov', objetivo: 'obj', perdida: 'perd' } };
+}
+const reglaW = (tipo, extra = {}) => ({ tipo, id: 'w', texto: 'Aviso W', etiqueta: 'W', unidad: '', extremo: 'max',
+  medir: p => p.w ? p.w.x : null, supera: v => v > 10, cumple: v => v >= 5, frames: 3, porcentaje: 50,
+  textoNoEvaluado: 'W no evaluado', consejo: 'mal', textoBien: 'bien', ...extra });
+const fv = (v, w = 0) => ({ v: punto(v, 0), w: w === null ? null : punto(w, 0) });
+function serie(def, e, valores, w) {
+  return valores.map((v, i) => motor.analizarEjercicio(def, e, fv(v, Array.isArray(w) ? w[i] : w))).at(-1);
+}
+test('motor: cuenta al volver al reposo en los dos sentidos (baja y sube)', () => {
+  const d1 = definicionPrueba(), e1 = motor.crearEstadoEjercicio(d1);
+  const r1 = serie(d1, e1, [170, 125, 100, 85, 120, 160]);
+  assert.equal(r1.repeticionSumada, true); assert.equal(e1.repeticiones, 1); assert.equal(e1.historial[0].resultado, 'Correcta');
+  const d2 = definicionPrueba({ sentido: 'sube' }), e2 = motor.crearEstadoEjercicio(d2);
+  serie(d2, e2, [10, 45, 70, 85, 50, 20]); assert.equal(e2.repeticiones, 1);
+});
+test('motor: recorrido incompleto se registra sin sumar; ruido y pico de un fotograma se descartan', () => {
+  const d = definicionPrueba(), e = motor.crearEstadoEjercicio(d);
+  serie(d, e, [170, 125, 110, 115, 160]); assert.equal(e.repeticiones, 0); assert.equal(e.historial.length, 1);
+  assert.equal(e.historial[0].numeroRepeticion, null); assert.match(e.historial[0].resultado, /Recorrido insuficiente/);
+  serie(d, e, [170, 140, 135, 160]); serie(d, e, [170, 100, 170]); serie(d, e, [85, 120, 85]);
+  assert.equal(e.historial.length, 1);
+  const s = motor.calcularResumenEjercicio(d, e.historial); assert.equal(s.incompletas, 1); assert.equal(s.correctas, 0);
+});
+test('motor: la postura incorrecta impide preparar el intento', () => {
+  const d = definicionPrueba({ postura: { cumple: p => p.w !== null, texto: 'Postura' } }), e = motor.crearEstadoEjercicio(d);
+  serie(d, e, [170, 125, 85, 160], null); assert.equal(e.historial.length, 0);
+  serie(d, e, [170, 125, 85, 160], 0); assert.equal(e.repeticiones, 1);
+});
+test('motor: aviso persistente salta con 3 fotogramas seguidos y no con 2; falta de medida = no evaluado', () => {
+  const d = definicionPrueba({ reglas: [reglaW('persistente')] }), e = motor.crearEstadoEjercicio(d);
+  serie(d, e, [170, 125, 100, 85, 120, 160], [0, 20, 20, 20, 0, 0]);
+  serie(d, e, [170, 125, 100, 85, 120, 160], [0, 20, 20, 0, 20, 0]);
+  serie(d, e, [170, 125, 100, 85, 120, 160], [0, 0, null, 0, 0, 0]);
+  assert.deepEqual(e.historial.map(r => r.avisos.w), [true, false, false]);
+  assert.equal(e.historial[0].medidas.w, 20); assert.match(e.historial[0].resultado, /Aviso W/);
+  assert.equal(e.historial[2].evaluacionCompleta, false); assert.deepEqual(e.historial[2].noEvaluados, ['W no evaluado']);
+  const s = motor.calcularResumenEjercicio(d, e.historial);
+  assert.equal(s.porRegla.w, 1); assert.equal(s.correctas, 1); assert.equal(s.noEvaluadas, 1);
+});
+test('motor: aviso por porcentaje (como la simetría del press) y aviso de alcance', () => {
+  const dp = definicionPrueba({ reglas: [reglaW('porcentaje')] }), ep = motor.crearEstadoEjercicio(dp);
+  serie(dp, ep, [170, 125, 100, 85, 120, 160], [0, 20, 20, 20, 0, 0]);
+  serie(dp, ep, [170, 125, 100, 85, 120, 160], [0, 20, 0, 0, 0, 0]);
+  assert.deepEqual(ep.historial.map(r => r.avisos.w), [true, false]);
+  const da = definicionPrueba({ reglas: [reglaW('alcance')] }), ea = motor.crearEstadoEjercicio(da);
+  serie(da, ea, [170, 125, 100, 85, 120, 160], [0, 0, 6, 0, 0, 0]);
+  serie(da, ea, [170, 125, 100, 85, 120, 160], [0, 0, 0, 0, 0, 0]);
+  serie(da, ea, [170, 125, 100, 85, 120, 160], [0, 0, null, 0, 0, 0]);
+  assert.deepEqual(ea.historial.map(r => r.avisos.w), [false, true, false]);
+  assert.equal(ea.historial[2].evaluacionCompleta, false);
+});
+test('motor: las referencias se toman en reposo y la pérdida de la medida principal interrumpe', () => {
+  const d = definicionPrueba({ referencias: p => ({ base: p.w ? p.w.x : null }),
+    reglas: [reglaW('persistente', { medir: (p, ref) => p.w && ref.base !== null ? p.w.x - ref.base : null })] });
+  const e = motor.crearEstadoEjercicio(d);
+  serie(d, e, [170, 125, 100, 85, 120, 160], [100, 105, 108, 109, 105, 100]);
+  assert.equal(e.historial[0].avisos.w, false);
+  const r = motor.analizarEjercicio(d, e, { v: null, w: punto(0, 0) });
+  assert.equal(Number.isFinite(r.principal), false);
+  serie(d, e, [170, 125, 85]); motor.analizarEjercicio(d, e, { v: null, w: null }); serie(d, e, [85, 160]);
+  assert.equal(e.historial.length, 1);
+});

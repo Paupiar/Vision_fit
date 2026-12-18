@@ -16,6 +16,8 @@ import type { PuntoAnalisis, RegistroIntento } from '../ejercicios/registro';
 import { analizarFlexiones, calcularResumenSesionFlexiones, crearEstadoFlexiones, interrumpirFlexiones } from '../ejercicios/flexiones';
 import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEstadoElevaciones, interrumpirElevaciones } from '../ejercicios/elevacionesLaterales';
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
+import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
+import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
 import { analizarZancada, calcularResumenSesionZancada, crearEstadoZancada, interrumpirZancada } from '../ejercicios/zancada';
 
 // Puntos ya convertidos a píxeles, por nombre. null = el punto no es válido en este fotograma.
@@ -266,6 +268,58 @@ const ADAPTADOR_SENTADILLA_FRONTAL: AdaptadorEjercicio = {
     };
   },
 };
+
+// ==================================================
+// ADAPTADOR GENÉRICO PARA LOS EJERCICIOS DEL MOTOR COMÚN (Push / Pull / Legs nuevos)
+// ==================================================
+// La definición (src/ejercicios/) dice cómo se analiza; la vista dice qué puntos usar y qué textos mostrar.
+export interface VistaEjercicio {
+  nombre: string; puntos(lado: Lado): Record<string, number>; obligatorios: string[]; conexiones: [string, string][];
+  introduccion: string; instrucciones: string[]; valorDetalle(lado: Lado): string;
+  mensajeCuentaAtras: string; mensajeInicial: string;
+}
+// Nombre de cada fase en pantalla.
+const NOMBRE_FASE = { reposo: 'reposo', moviendo: 'en movimiento', objetivo: 'objetivo alcanzado' } as const;
+// Formatea una medida según su unidad: grados, porcentaje o proporción con dos decimales.
+function formatear(valor: number | null | undefined, unidad: string): string {
+  if (valor === null || valor === undefined || !Number.isFinite(valor)) return '—';
+  if (unidad === '°') return `${Math.round(valor)}°`;
+  if (unidad === '%') return `${Math.round(valor)} %`;
+  return valor.toFixed(2);
+}
+export function adaptadorDesdeDefinicion(d: DefinicionEjercicio, v: VistaEjercicio): AdaptadorEjercicio {
+  return {
+    id: d.id, nombre: v.nombre, puntos: v.puntos, obligatorios: v.obligatorios, conexiones: v.conexiones,
+    introduccion: v.introduccion, instrucciones: v.instrucciones, valorDetalle: v.valorDetalle,
+    mensajeCuentaAtras: v.mensajeCuentaAtras, mensajeInicial: v.mensajeInicial, mensajePerdida: d.textos.perdida,
+    crearSesion() {
+      const estado = crearEstadoEjercicio(d);
+      return {
+        analizar(p) {
+          const r = analizarEjercicio(d, estado, p);
+          return { repeticiones: r.repeticiones, fase: NOMBRE_FASE[r.fase],
+            metricas: [{ etiqueta: 'Fase', valor: NOMBRE_FASE[r.fase] },
+              { etiqueta: d.principal.etiqueta, valor: formatear(r.principal, d.principal.unidad) },
+              ...d.reglas.map(regla => ({ etiqueta: regla.etiqueta, valor: formatear(r.valores[regla.id], regla.unidad) }))],
+            feedbackMovimiento: r.feedbackMovimiento, avisos: r.avisos,
+            intentoFinalizado: r.intentoFinalizado, destacar: r.cambioFase || r.intentoFinalizado };
+        },
+        interrumpir: () => interrumpirEjercicio(d, estado),
+        historial: () => estado.historial.map(r => ({ numero: r.numero, resultado: r.resultado, registro: r,
+          detalles: [`${d.principal.etiqueta} (extremo): ${formatear(r.extremoPrincipal, d.principal.unidad)}`,
+            ...d.reglas.map(regla => `${regla.etiqueta}: ${formatear(r.medidas[regla.id], regla.tipo === 'porcentaje' ? '%' : regla.unidad)}`)] })),
+        resumen() {
+          const s = calcularResumenEjercicio(d, estado.historial);
+          return { total: s.total, correctas: s.correctas, porcentajeCorrectas: s.porcentajeCorrectas,
+            errorMasFrecuente: s.errorMasFrecuente,
+            metricas: [{ etiqueta: d.textoRecorrido, valor: s.incompletas },
+              ...d.reglas.map(regla => ({ etiqueta: regla.texto, valor: s.porRegla[regla.id] })),
+              { etiqueta: 'Recorridos completos', valor: s.completas }, { etiqueta: 'No evaluadas', valor: s.noEvaluadas }] };
+        },
+      };
+    },
+  };
+}
 
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
