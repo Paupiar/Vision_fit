@@ -887,3 +887,23 @@ test('remo invertido: de pie (tronco casi vertical) no cuenta', () => {
   ejecutarSecuencia(d, e, construirRemoInv, [165, 130, 105, 85, 105, 130, 165].map(v => [v, { tronco: 10 }]));
   assert.equal(e.historial.length, 0);
 });
+
+// ---------- TIRÓN 5: JALÓN AL PECHO (frontal, dos brazos) ----------
+// Misma geometría que las dominadas (hombros, codos y muñecas por encima), sin nariz.
+const jalon = cargarPerezoso('../.test-build/ejercicios/jalonPecho.js');
+const construirJalon = (a, o) => { const p = construirDominadas(a, o); delete p.nariz; return p; };
+pruebasEjercicio('jalón al pecho', () => jalon.DEFINICION_JALON_PECHO, construirJalon, {
+  id: 'jalon-pecho', grupo: 'tiron',
+  completa: [165, 130, 105, 85, 105, 130, 165],
+  parcial: [165, 130, 115, 110, 115, 130, 165],
+  avisos: [
+    { id: 'simetria', activa: [165, [130, { ad: 105 }], [105, { ad: 80 }], [85, { ad: 60 }], 105, 130, 165],
+      noActiva: [165, [130, { ad: 105 }], 105, 85, 105, 130, 165] },
+  ],
+});
+test('jalón al pecho: con los brazos abajo no cuenta (no es la postura)', () => {
+  const d = jalon.DEFINICION_JALON_PECHO, e = motor.crearEstadoEjercicio(d);
+  const abajo = v => { const p = construirJalon(v, {}); for (const k of Object.keys(p)) p[k] = { ...p[k], y: 200 - p[k].y }; return p; };
+  ejecutarSecuencia(d, e, abajo, [165, 130, 105, 85, 105, 130, 165].map(v => [v, {}]));
+  assert.equal(e.historial.length, 0);
+});

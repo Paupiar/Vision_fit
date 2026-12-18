@@ -13,12 +13,12 @@ import { PARAMETROS_DOMINADAS as P } from './parametros';
 import { anguloPuntos, puntosValidos } from './motorEjercicio';
 import type { DefinicionEjercicio, PuntosEjercicio } from './motorEjercicio';
 
-// Ángulos de los dos codos (NaN si falta algún punto).
-const codoIzquierdo = (p: PuntosEjercicio) => anguloPuntos(p, 'hombroIzquierdo', 'codoIzquierdo', 'munecaIzquierda');
-const codoDerecho = (p: PuntosEjercicio) => anguloPuntos(p, 'hombroDerecho', 'codoDerecho', 'munecaDerecha');
+// Ángulos de los dos codos (NaN si falta algún punto). También los usa el jalón al pecho.
+export const codoIzquierdo = (p: PuntosEjercicio) => anguloPuntos(p, 'hombroIzquierdo', 'codoIzquierdo', 'munecaIzquierda');
+export const codoDerecho = (p: PuntosEjercicio) => anguloPuntos(p, 'hombroDerecho', 'codoDerecho', 'munecaDerecha');
 
 // Altura media de muñecas y hombros en la imagen (y crece hacia abajo).
-const yMedia = (p: PuntosEjercicio, a: string, b: string) => (p[a]!.y + p[b]!.y) / 2;
+export const yMedia = (p: PuntosEjercicio, a: string, b: string) => (p[a]!.y + p[b]!.y) / 2;
 
 // Nariz respecto a la barra, normalizada por la anchura de hombros; null si falta algún punto.
 function barbillaSobreBarra(p: PuntosEjercicio): number | null {

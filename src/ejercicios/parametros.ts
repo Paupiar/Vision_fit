@@ -170,3 +170,10 @@ export const PARAMETROS_REMO_INVERTIDO = {
   conteo: { reposo: 150, inicio: 135, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 },
   inclinacionMinimaTronco: 30, desviacionMaximaCadera: 20, framesErrorConsecutivos: 3,
 };
+// JALÓN AL PECHO (frontal, media de los dos codos). A calibrar:
+// - conteo: reposo >= 150 (brazos extendidos arriba), inicio <= 135, objetivo <= 90; excursión mínima 30º
+// - diferenciaMaximaCodos 15 y porcentajeAsimetria 20: aviso de asimetría (como en el press)
+export const PARAMETROS_JALON_PECHO = {
+  conteo: { reposo: 150, inicio: 135, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 },
+  diferenciaMaximaCodos: 15, porcentajeAsimetria: 20,
+};

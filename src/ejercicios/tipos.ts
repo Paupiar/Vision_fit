@@ -39,7 +39,8 @@ export type EjercicioId =
   "remo-barra" |
   "remo-mancuerna" |
   "dominadas" |
-  "remo-invertido";
+  "remo-invertido" |
+  "jalon-pecho";
 
 
 // --------------------------------------------------
@@ -457,6 +458,29 @@ export const EJERCICIOS:
       icono: "🪢",
       descripcion: "Codo de lado; cuerpo recto",
       usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // JALÓN AL PECHO (tiron). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "jalon-pecho",
+
+      grupo:
+        "tiron",
+
+      nombre:
+        "Jalón al pecho",
+
+      icono: "⬇️",
+      descripcion: "Codos de frente; simetría",
+      usaLado: false,
 
       disponible:
         true

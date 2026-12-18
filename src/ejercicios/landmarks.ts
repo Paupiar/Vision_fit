@@ -313,3 +313,15 @@ export const LANDMARKS_REMO_INVERTIDO = {
   izquierdo: { hombro: 11, codo: 13, muneca: 15, cadera: 23, tobillo: 27 },
   derecho: { hombro: 12, codo: 14, muneca: 16, cadera: 24, tobillo: 28 }
 };
+
+
+// ==================================================
+// JALÓN AL PECHO (vista frontal, bilateral)
+// ==================================================
+// 11/12 hombros, 13/14 codos, 15/16 muñecas. El lado no cambia nada.
+// ==================================================
+
+const PUNTOS_JALON_PECHO = {
+  hombroIzquierdo: 11, hombroDerecho: 12, codoIzquierdo: 13, codoDerecho: 14, munecaIzquierda: 15, munecaDerecha: 16
+};
+export const LANDMARKS_JALON_PECHO = { izquierdo: PUNTOS_JALON_PECHO, derecho: PUNTOS_JALON_PECHO };

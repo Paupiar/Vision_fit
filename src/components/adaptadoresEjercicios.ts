@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_JALON_PECHO } from '../ejercicios/jalonPecho';
+import { LANDMARKS_JALON_PECHO } from '../ejercicios/landmarks';
 import { DEFINICION_REMO_INVERTIDO } from '../ejercicios/remoInvertido';
 import { LANDMARKS_REMO_INVERTIDO } from '../ejercicios/landmarks';
 import { DEFINICION_DOMINADAS } from '../ejercicios/dominadas';
@@ -472,6 +474,21 @@ const ADAPTADOR_REMO_INVERTIDO = adaptadorDesdeDefinicion(DEFINICION_REMO_INVERT
   mensajeInicial: 'Colócate de lado y muestra el cuerpo entero',
 });
 
+// JALÓN AL PECHO (frontal, los dos brazos)
+const ADAPTADOR_JALON_PECHO = adaptadorDesdeDefinicion(DEFINICION_JALON_PECHO, {
+  nombre: 'jalón al pecho', puntos: lado => LANDMARKS_JALON_PECHO[lado],
+  obligatorios: ['hombroIzquierdo', 'codoIzquierdo', 'munecaIzquierda', 'hombroDerecho', 'codoDerecho', 'munecaDerecha'],
+  conexiones: [['hombroIzquierdo', 'hombroDerecho'], ['hombroIzquierdo', 'codoIzquierdo'], ['codoIzquierdo', 'munecaIzquierda'],
+    ['hombroDerecho', 'codoDerecho'], ['codoDerecho', 'munecaDerecha']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis del jalón al pecho.',
+  instrucciones: ['Coloca la cámara de frente a la máquina, a unos 2-3 metros.',
+    'Deben verse las manos, los codos y los hombros en todo el movimiento.',
+    'Empieza sujetando la barra arriba con los brazos extendidos.'],
+  valorDetalle: () => 'Ambos brazos',
+  mensajeCuentaAtras: 'Sujeta la barra arriba con los brazos extendidos. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de frente y muestra los dos brazos',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -487,6 +504,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'remo-mancuerna': ADAPTADOR_REMO_MANCUERNA,
   'dominadas': ADAPTADOR_DOMINADAS,
   'remo-invertido': ADAPTADOR_REMO_INVERTIDO,
+  'jalon-pecho': ADAPTADOR_JALON_PECHO,
 };
 
 // ==================================================
