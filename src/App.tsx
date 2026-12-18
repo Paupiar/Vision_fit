@@ -46,7 +46,9 @@ import VideoPreview
 
 import {
 
-  EJERCICIOS
+  EJERCICIOS,
+
+  GRUPOS_EJERCICIO
 
 } from "./ejercicios/tipos";
 
@@ -192,16 +194,6 @@ function obtenerDescripcionEjercicio(
 // PANTALLA PRINCIPAL. Guarda lo que elige el usuario (ejercicio, lado y fuente: cámara o vídeo)
 // y monta CameraPreview o VideoPreview con esas opciones. No analiza nada: solo coordina.
 function App() {
-
-  // Tutorial que está abierto. Ambos usan el mismo vídeo de prueba por ahora.
-
-  const [
-
-    tutorialAbierto,
-
-    setTutorialAbierto
-
-  ] = useState<"ordenador" | "movil" | null>(null);
 
   // ==================================================
 
@@ -1098,72 +1090,6 @@ function App() {
 
         </div>
 
-        {/* Los tutoriales están siempre visibles, antes de elegir un ejercicio. */}
-
-        <section className="exercise-selector tutorial-selector" aria-labelledby="tutoriales-heading">
-
-          <div className="selector-heading">
-
-            <div>
-
-              <h2 id="tutoriales-heading">Tutoriales de uso</h2>
-
-              <p>Aprende a usar Visión Fit en tu ordenador o móvil.</p>
-
-            </div>
-
-          </div>
-
-          <div className="tutorial-actions">
-
-            <button
-
-              type="button"
-
-              className="tutorial-button"
-
-              aria-haspopup="dialog"
-
-              onClick={function () {
-
-                setTutorialAbierto("ordenador");
-
-              }}
-
-            >
-
-              <span className="tutorial-button-icon" aria-hidden="true">▷</span>
-
-              Tutorial para ordenador
-
-            </button>
-
-            <button
-
-              type="button"
-
-              className="tutorial-button"
-
-              aria-haspopup="dialog"
-
-              onClick={function () {
-
-                setTutorialAbierto("movil");
-
-              }}
-
-            >
-
-              <span className="tutorial-button-icon" aria-hidden="true">▷</span>
-
-              Tutorial para móvil
-
-            </button>
-
-          </div>
-
-        </section>
-
         {/* ============================================
 
             SELECTOR DE EJERCICIO
@@ -1198,9 +1124,37 @@ function App() {
 
           </div>
 
+          {/* Los ejercicios se agrupan por patrón de movimiento: empuje, tirón y piernas.
+              Cada grupo tiene su título (h3) y sus botones; role="group" lo anuncia a los lectores de pantalla. */}
+          {GRUPOS_EJERCICIO.map(function (grupo) {
+
+            return (
+
+              <div
+                key={grupo.id}
+                className="exercise-group"
+                role="group"
+                aria-labelledby={"grupo-" + grupo.id}
+              >
+
+                <div className="exercise-group-heading">
+
+                  <h3 id={"grupo-" + grupo.id}>
+                    {grupo.nombre}{" "}
+                    <span className="exercise-group-english">{grupo.nombreIngles}</span>
+                  </h3>
+
+                  <p>{grupo.descripcion}</p>
+
+                </div>
+
           <div className="exercise-buttons">
 
-            {EJERCICIOS.map(
+            {EJERCICIOS.filter(function (ejercicio) {
+
+              return ejercicio.grupo === grupo.id;
+
+            }).map(
 
               function (ejercicio) {
 
@@ -1316,6 +1270,12 @@ function App() {
             )}
 
           </div>
+
+              </div>
+
+            );
+
+          })}
 
         </section>
 
@@ -1838,80 +1798,6 @@ function App() {
         </div>
 
       </div>
-
-      {tutorialAbierto !== null ? (
-
-        <div className="tutorial-overlay">
-
-          <div
-
-            className="tutorial-modal"
-
-            role="dialog"
-
-            aria-modal="true"
-
-            aria-labelledby="tutorial-title"
-
-          >
-
-            <div className="tutorial-modal-header">
-
-              <h2 id="tutorial-title">
-
-                Tutorial para {tutorialAbierto === "ordenador" ? "ordenador" : "móvil"}
-
-              </h2>
-
-              <button
-
-                type="button"
-
-                className="tutorial-close"
-
-                aria-label="Cerrar tutorial"
-
-                onClick={function () {
-
-                  setTutorialAbierto(null);
-
-                }}
-
-              >
-
-                ×
-
-              </button>
-
-            </div>
-
-            <video
-
-              className="tutorial-video"
-
-              controls
-
-              autoPlay
-
-              playsInline
-
-              src={
-                import.meta.env.BASE_URL +
-                "tutoriales/" +
-                (tutorialAbierto === "ordenador" ? "TO.mp4" : "TM.mp4")
-              }
-
-            >
-
-              Tu navegador no puede reproducir este vídeo.
-
-            </video>
-
-          </div>
-
-        </div>
-
-      ) : null}
 
     </main>
 

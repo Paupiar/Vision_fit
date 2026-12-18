@@ -34,6 +34,40 @@ export type EjercicioId =
 
 
 // --------------------------------------------------
+// GRUPOS DE ENTRENAMIENTO (PUSH / PULL / LEGS)
+// --------------------------------------------------
+
+// Los ejercicios se agrupan por patrón de movimiento,
+// como en una rutina Push / Pull / Legs:
+//
+// - empuje: se aleja el peso del cuerpo (pecho, hombros, tríceps);
+// - tirón: se acerca el peso al cuerpo (espalda, bíceps);
+// - piernas: tren inferior.
+export type GrupoEjercicioId =
+  "empuje" |
+  "tiron" |
+  "piernas";
+
+export interface GrupoEjercicio {
+  id: GrupoEjercicioId;
+
+  // Nombre en español y su equivalente en inglés.
+  nombre: string;
+  nombreIngles: string;
+
+  // Descripción corta que se muestra bajo el título.
+  descripcion: string;
+}
+
+// Orden en el que aparecen los grupos en la pantalla de inicio.
+export const GRUPOS_EJERCICIO: GrupoEjercicio[] = [
+  { id: "empuje", nombre: "Empuje", nombreIngles: "Push", descripcion: "Pecho, hombros y tríceps" },
+  { id: "tiron", nombre: "Tirón", nombreIngles: "Pull", descripcion: "Espalda y bíceps" },
+  { id: "piernas", nombre: "Piernas", nombreIngles: "Legs", descripcion: "Cuádriceps, glúteos e isquiotibiales" }
+];
+
+
+// --------------------------------------------------
 // INTERFAZ DE EJERCICIO
 // --------------------------------------------------
 
@@ -45,6 +79,10 @@ export interface Ejercicio {
 
   // Nombre que verá el usuario.
   nombre: string;
+
+  // Grupo de entrenamiento al que pertenece
+  // (empuje, tirón o piernas).
+  grupo: GrupoEjercicioId;
 
   // Indica si el ejercicio
   // puede utilizarse actualmente.
@@ -67,6 +105,9 @@ export const EJERCICIOS:
       id:
         "curl",
 
+      grupo:
+        "tiron",
+
       nombre:
         "Curl de bíceps",
 
@@ -82,6 +123,9 @@ export const EJERCICIOS:
     {
       id:
         "sentadilla",
+
+      grupo:
+        "piernas",
 
       nombre:
         "Sentadilla",
@@ -104,6 +148,9 @@ export const EJERCICIOS:
       id:
         "press-hombro",
 
+      grupo:
+        "empuje",
+
       nombre:
         "Press de hombro",
 
@@ -120,6 +167,9 @@ export const EJERCICIOS:
     {
       id:
         "flexiones",
+
+      grupo:
+        "empuje",
 
       nombre:
         "Flexiones",
@@ -138,6 +188,9 @@ export const EJERCICIOS:
       id:
         "zancada",
 
+      grupo:
+        "piernas",
+
       nombre:
         "Zancada",
 
@@ -154,6 +207,9 @@ export const EJERCICIOS:
     {
       id:
         "elevaciones-laterales",
+
+      grupo:
+        "empuje",
 
       nombre:
         "Elevaciones laterales",
@@ -172,6 +228,9 @@ export const EJERCICIOS:
     {
       id:
         "sentadilla-frontal",
+
+      grupo:
+        "piernas",
 
       nombre:
         "Sentadilla frontal",

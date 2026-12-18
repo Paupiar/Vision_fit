@@ -540,3 +540,18 @@ test('adaptador sentadilla frontal: bilateral y sesión completa', () => {
     tobilloIzquierdo: punto(90, 300), caderaDerecha: punto(200, 200 - h * 100), rodillaDerecha: punto(210, 200), tobilloDerecho: punto(210, 300) });
   assert.equal(ultimo.repeticiones, 1); assert.equal(sesion.historial()[0].resultado, 'Correcta');
 });
+
+// ==================================================
+// GRUPOS DE EJERCICIOS (EMPUJE / TIRÓN / PIERNAS)
+// ==================================================
+const tipos = cargarPerezoso('../.test-build/ejercicios/tipos.js');
+test('grupos: cada ejercicio pertenece a un grupo existente y ningún grupo queda vacío', () => {
+  const ids = tipos.GRUPOS_EJERCICIO.map(g => g.id);
+  assert.deepEqual(ids, ['empuje', 'tiron', 'piernas']);
+  for (const e of tipos.EJERCICIOS) assert.ok(ids.includes(e.grupo), `${e.id} sin grupo válido`);
+  for (const id of ids) assert.ok(tipos.EJERCICIOS.some(e => e.grupo === id), `grupo ${id} vacío`);
+  const de = g => tipos.EJERCICIOS.filter(e => e.grupo === g).map(e => e.id);
+  assert.deepEqual(de('empuje'), ['press-hombro', 'flexiones', 'elevaciones-laterales']);
+  assert.deepEqual(de('tiron'), ['curl']);
+  assert.deepEqual(de('piernas'), ['sentadilla', 'zancada', 'sentadilla-frontal']);
+});
