@@ -833,3 +833,32 @@ test('remo con barra: de pie (tronco casi vertical) no cuenta', () => {
 // ---------- TIRÓN 2: REMO CON MANCUERNA A UNA MANO (lateral) ----------
 // Misma geometría que el remo con barra: en 2D se mide igual, con sus propios parámetros.
 pruebasEjercicio('remo con mancuerna', () => remo.DEFINICION_REMO_MANCUERNA, construirRemo, casosRemo('remo-mancuerna'));
+
+// ---------- TIRÓN 3: DOMINADAS (frontal, dos brazos) ----------
+// Hombros en (100,100) y (200,100), codos arriba y hacia fuera, muñecas según el ángulo de cada codo (`a` y `ad`).
+// La nariz queda por debajo de las muñecas ('abajo'), por encima ('arriba') o no se ve (null).
+const dominadas = cargarPerezoso('../.test-build/ejercicios/dominadas.js');
+function construirDominadas(a, { ad = a, barbilla = 'abajo', perdida = false }) {
+  const hi = punto(100, 100), hd = punto(200, 100), ci = punto(70, 60, perdida ? 0.5 : 1), cd = punto(230, 60);
+  const mi = tercerPunto(hi, ci, a), md = tercerPunto(hd, cd, -ad);
+  const nariz = barbilla === null ? null : punto(150, barbilla === 'arriba' ? Math.min(mi.y, md.y) - 10 : Math.max(mi.y, md.y) + 10);
+  return { hombroIzquierdo: hi, codoIzquierdo: ci, munecaIzquierda: mi, hombroDerecho: hd, codoDerecho: cd, munecaDerecha: md, nariz };
+}
+const arriba = { barbilla: 'arriba' };
+pruebasEjercicio('dominadas', () => dominadas.DEFINICION_DOMINADAS, construirDominadas, {
+  id: 'dominadas', grupo: 'tiron',
+  completa: [165, 130, 105, [85, arriba], 105, 130, 165],
+  parcial: [165, 130, 115, 110, 115, 130, 165],
+  avisos: [
+    { id: 'barbilla', activa: [165, 130, 105, 85, 105, 130, 165], noActiva: [165, 130, 105, [85, arriba], 105, 130, 165],
+      noEvaluado: [165, 130, 105, 85, 105, 130, 165].map(v => [v, { barbilla: null }]) },
+    { id: 'simetria', activa: [165, [130, { ad: 105 }], [105, { ad: 80 }], [85, { ...arriba, ad: 60 }], 105, 130, 165],
+      noActiva: [165, [130, { ad: 105 }], 105, [85, arriba], 105, 130, 165] },
+  ],
+});
+test('dominadas: con los brazos abajo (no colgado) no cuenta', () => {
+  const d = dominadas.DEFINICION_DOMINADAS, e = motor.crearEstadoEjercicio(d);
+  const abajo = (v, o) => { const p = construirDominadas(v, o); for (const k of Object.keys(p)) if (p[k]) p[k] = { ...p[k], y: 200 - p[k].y }; return p; };
+  ejecutarSecuencia(d, e, abajo, [165, 130, 105, 85, 105, 130, 165].map(v => [v, {}]));
+  assert.equal(e.historial.length, 0);
+});

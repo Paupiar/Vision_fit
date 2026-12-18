@@ -37,7 +37,8 @@ export type EjercicioId =
   "fondos" |
   "flexiones-pica" |
   "remo-barra" |
-  "remo-mancuerna";
+  "remo-mancuerna" |
+  "dominadas";
 
 
 // --------------------------------------------------
@@ -409,6 +410,29 @@ export const EJERCICIOS:
       icono: "↜",
       descripcion: "Remo a una mano, tronco estable",
       usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // DOMINADAS (tiron). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "dominadas",
+
+      grupo:
+        "tiron",
+
+      nombre:
+        "Dominadas",
+
+      icono: "🧗",
+      descripcion: "Codos de frente; barbilla y simetría",
+      usaLado: false,
 
       disponible:
         true

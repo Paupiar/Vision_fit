@@ -286,3 +286,17 @@ export const LANDMARKS_REMO = {
 // Usa los mismos puntos que el remo con barra (LANDMARKS_REMO);
 // el lado elegido es el del brazo que trabaja.
 // ==================================================
+
+
+// ==================================================
+// DOMINADAS (vista frontal, bilateral)
+// ==================================================
+// 0 nariz (opcional), 11/12 hombros, 13/14 codos, 15/16 muñecas.
+// El lado no cambia nada: se usan los dos brazos.
+// ==================================================
+
+const PUNTOS_DOMINADAS = {
+  nariz: 0, hombroIzquierdo: 11, hombroDerecho: 12, codoIzquierdo: 13, codoDerecho: 14,
+  munecaIzquierda: 15, munecaDerecha: 16
+};
+export const LANDMARKS_DOMINADAS = { izquierdo: PUNTOS_DOMINADAS, derecho: PUNTOS_DOMINADAS };

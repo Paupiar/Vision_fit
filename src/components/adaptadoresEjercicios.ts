@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_DOMINADAS } from '../ejercicios/dominadas';
+import { LANDMARKS_DOMINADAS } from '../ejercicios/landmarks';
 import { DEFINICION_REMO_MANCUERNA } from '../ejercicios/remo';
 import { DEFINICION_REMO_BARRA } from '../ejercicios/remo';
 import { LANDMARKS_REMO } from '../ejercicios/landmarks';
@@ -439,6 +441,21 @@ const ADAPTADOR_REMO_MANCUERNA = adaptadorDesdeDefinicion(DEFINICION_REMO_MANCUE
   mensajeInicial: 'Colócate de lado y muestra el brazo y la cadera',
 });
 
+// DOMINADAS (frontal, los dos brazos)
+const ADAPTADOR_DOMINADAS = adaptadorDesdeDefinicion(DEFINICION_DOMINADAS, {
+  nombre: 'dominadas', puntos: lado => LANDMARKS_DOMINADAS[lado],
+  obligatorios: ['hombroIzquierdo', 'codoIzquierdo', 'munecaIzquierda', 'hombroDerecho', 'codoDerecho', 'munecaDerecha'],
+  conexiones: [['hombroIzquierdo', 'hombroDerecho'], ['hombroIzquierdo', 'codoIzquierdo'], ['codoIzquierdo', 'munecaIzquierda'],
+    ['hombroDerecho', 'codoDerecho'], ['codoDerecho', 'munecaDerecha']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de las dominadas.',
+  instrucciones: ['Coloca la cámara de frente, a unos 2-3 metros, apuntando a la barra.',
+    'Deben verse la barra, las manos, los codos, los hombros y la cara.',
+    'Cuélgate con los brazos extendidos antes de empezar.'],
+  valorDetalle: () => 'Ambos brazos',
+  mensajeCuentaAtras: 'Cuélgate de la barra con los brazos extendidos. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de frente y muestra los brazos y la cara',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -452,6 +469,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'flexiones-pica': ADAPTADOR_FLEXIONES_PICA,
   'remo-barra': ADAPTADOR_REMO_BARRA,
   'remo-mancuerna': ADAPTADOR_REMO_MANCUERNA,
+  'dominadas': ADAPTADOR_DOMINADAS,
 };
 
 // ==================================================

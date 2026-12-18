@@ -153,3 +153,11 @@ export const PARAMETROS_REMO_MANCUERNA = {
   conteo: { reposo: 150, inicio: 135, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 },
   inclinacionMinimaTronco: 30, subidaMaximaTronco: 15, framesErrorConsecutivos: 3,
 };
+// DOMINADAS (frontal, media de los dos codos). A calibrar:
+// - conteo: reposo >= 150 (colgado con brazos extendidos), inicio <= 135, objetivo <= 90; excursión mínima 30º
+// - alturaMinimaBarbilla 0: (y media de muñecas - y nariz) / anchura de hombros; 0 = nariz a la altura de la barra
+// - diferenciaMaximaCodos 15 y porcentajeAsimetria 20: aviso de asimetría (como en el press)
+export const PARAMETROS_DOMINADAS = {
+  conteo: { reposo: 150, inicio: 135, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 },
+  alturaMinimaBarbilla: 0, diferenciaMaximaCodos: 15, porcentajeAsimetria: 20,
+};
