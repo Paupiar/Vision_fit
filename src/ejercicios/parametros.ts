@@ -92,3 +92,13 @@ export const PARAMETROS_SENTADILLA_FRONTAL = {
   arriba: 0.8, inicio: 0.7, abajo: 0.35, excursionMinima: 0.2, framesMovimientoMinimos: 3,
   ratioMinimoRodillas: 0.8, framesErrorConsecutivos: 3, separacionMinimaTobillos: 0.5,
 };
+// EXTENSIÓN DE TRÍCEPS POR ENCIMA DE LA CABEZA (lateral). A calibrar:
+// - conteo con el ángulo del codo: reposo >= 150 (brazo extendido arriba), inicio <= 130, objetivo <= 70
+//   (codo bien flexionado), excursión mínima 30º en 3 fotogramas para registrar un intento incompleto
+// - giroMaximoBrazo 20: el brazo (hombro -> codo) no debe girar más de 20º respecto al reposo
+// - cambioMaximoTronco 15: la inclinación del tronco no debe cambiar más de 15º (arqueo de la espalda)
+// - framesErrorConsecutivos 3: persistencia de los dos avisos
+export const PARAMETROS_EXTENSION_TRICEPS = {
+  conteo: { reposo: 150, inicio: 130, objetivo: 70, excursionMinima: 30, framesMovimientoMinimos: 3 },
+  giroMaximoBrazo: 20, cambioMaximoTronco: 15, framesErrorConsecutivos: 3,
+};

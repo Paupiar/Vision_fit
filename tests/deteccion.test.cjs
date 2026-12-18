@@ -550,10 +550,11 @@ test('grupos: cada ejercicio pertenece a un grupo existente y ningún grupo qued
   assert.deepEqual(ids, ['empuje', 'tiron', 'piernas']);
   for (const e of tipos.EJERCICIOS) assert.ok(ids.includes(e.grupo), `${e.id} sin grupo válido`);
   for (const id of ids) assert.ok(tipos.EJERCICIOS.some(e => e.grupo === id), `grupo ${id} vacío`);
+  // Los 7 ejercicios anteriores siguen en su grupo (los nuevos comprueban su grupo en su propia batería).
   const de = g => tipos.EJERCICIOS.filter(e => e.grupo === g).map(e => e.id);
-  assert.deepEqual(de('empuje'), ['press-hombro', 'flexiones', 'elevaciones-laterales']);
-  assert.deepEqual(de('tiron'), ['curl']);
-  assert.deepEqual(de('piernas'), ['sentadilla', 'zancada', 'sentadilla-frontal']);
+  for (const id of ['press-hombro', 'flexiones', 'elevaciones-laterales']) assert.ok(de('empuje').includes(id), id);
+  assert.ok(de('tiron').includes('curl'));
+  for (const id of ['sentadilla', 'zancada', 'sentadilla-frontal']) assert.ok(de('piernas').includes(id), id);
 });
 
 // ==================================================
@@ -629,4 +630,91 @@ test('motor: las referencias se toman en reposo y la pérdida de la medida princ
   assert.equal(Number.isFinite(r.principal), false);
   serie(d, e, [170, 125, 85]); motor.analizarEjercicio(d, e, { v: null, w: null }); serie(d, e, [85, 160]);
   assert.equal(e.historial.length, 1);
+});
+
+// ==================================================
+// BATERÍA COMÚN PARA LOS EJERCICIOS PUSH / PULL / LEGS NUEVOS
+// ==================================================
+// Cada ejercicio aporta `construir(valor, opciones)`, que devuelve sus puntos sintéticos con la medida principal
+// igual a `valor`, y unas secuencias: completa, parcial y, por aviso, una que lo activa y otra que no.
+// Una secuencia es una lista de [valor, opciones].
+function ejecutarSecuencia(def, e, construir, secuencia) {
+  return secuencia.map(([v, o]) => motor.analizarEjercicio(def, e, construir(v, o ?? {}))).at(-1);
+}
+function pruebasEjercicio(nombre, cargarDef, construir, casos) {
+  const nueva = () => { const d = cargarDef(); return [d, motor.crearEstadoEjercicio(d)]; };
+  const sec = valores => valores.map(v => Array.isArray(v) ? v : [v, {}]);
+  test(`${nombre}: repetición completa cuenta al volver al reposo y es correcta`, () => {
+    const [d, e] = nueva(); const r = ejecutarSecuencia(d, e, construir, sec(casos.completa));
+    assert.equal(r.repeticionSumada, true); assert.equal(e.repeticiones, 1);
+    assert.equal(e.historial[0].resultado, 'Correcta', JSON.stringify(e.historial[0].medidas));
+  });
+  test(`${nombre}: recorrido incompleto se registra sin sumar y el siguiente es independiente`, () => {
+    const [d, e] = nueva(); ejecutarSecuencia(d, e, construir, sec(casos.parcial)); ejecutarSecuencia(d, e, construir, sec(casos.completa));
+    assert.equal(e.repeticiones, 1); assert.equal(e.historial.length, 2);
+    assert.equal(e.historial[0].numeroRepeticion, null); assert.ok(e.historial[0].errores.includes(d.textoRecorrido));
+    assert.equal(e.historial[1].resultado, 'Correcta');
+  });
+  test(`${nombre}: un pico de un fotograma no crea registros`, () => {
+    const [d, e] = nueva(); const c = casos.completa;
+    ejecutarSecuencia(d, e, construir, sec([c[0], c[Math.floor(c.length / 2)], c[0]]));
+    assert.equal(e.historial.length, 0);
+  });
+  test(`${nombre}: un punto obligatorio con visibilidad < 0,7 interrumpe el intento`, () => {
+    const [d, e] = nueva(); const c = sec(casos.completa), mitad = Math.floor(c.length / 2);
+    ejecutarSecuencia(d, e, construir, c.slice(0, 2));
+    const r = motor.analizarEjercicio(d, e, construir(c[2][0], { ...c[2][1], perdida: true }));
+    assert.equal(Number.isFinite(r.principal), false);
+    ejecutarSecuencia(d, e, construir, c.slice(mitad));
+    assert.equal(e.historial.length, 0);
+  });
+  for (const aviso of casos.avisos) {
+    test(`${nombre}: el aviso "${aviso.id}" se activa`, () => {
+      const [d, e] = nueva(); ejecutarSecuencia(d, e, construir, sec(aviso.activa));
+      assert.equal(e.historial.length, 1); assert.equal(e.historial[0].avisos[aviso.id], true, JSON.stringify(e.historial[0].medidas));
+    });
+    test(`${nombre}: el aviso "${aviso.id}" no se activa en el caso límite`, () => {
+      const [d, e] = nueva(); ejecutarSecuencia(d, e, construir, sec(aviso.noActiva));
+      assert.equal(e.historial.length, 1); assert.equal(e.historial[0].avisos[aviso.id], false, JSON.stringify(e.historial[0].medidas));
+    });
+    if (aviso.noEvaluado) test(`${nombre}: el aviso "${aviso.id}" queda no evaluado si falta su punto`, () => {
+      const [d, e] = nueva(); ejecutarSecuencia(d, e, construir, sec(aviso.noEvaluado));
+      assert.equal(e.historial[0].avisos[aviso.id], false); assert.equal(e.historial[0].evaluacionCompleta, false);
+    });
+  }
+  test(`${nombre}: adaptador con índices de MediaPipe, obligatorios y sesión completa`, () => {
+    const a = adaptadores.ADAPTADORES[casos.id]; assert.ok(a, 'sin adaptador');
+    const indices = a.puntos('izquierdo'), visibles = {};
+    Object.values(indices).forEach((i, n) => { visibles[i] = punto(0.3 + n * 0.03, 0.3 + n * 0.04); });
+    assert.equal(adaptadores.extraerPuntos(landmarksDesde(visibles), a, 'izquierdo', lienzo).faltaObligatorio, false);
+    const oculto = indices[a.obligatorios[0]];
+    assert.equal(adaptadores.extraerPuntos(landmarksDesde({ ...visibles, [oculto]: punto(.5, .5, .3) }), a, 'izquierdo', lienzo).faltaObligatorio, true);
+    const sesion = a.crearSesion(); let ultimo;
+    for (const [v, o] of sec(casos.completa)) ultimo = sesion.analizar(construir(v, o ?? {}));
+    assert.equal(ultimo.repeticiones, 1); assert.equal(sesion.historial()[0].resultado, 'Correcta');
+    const tipo = tipos.EJERCICIOS.find(x => x.id === casos.id); assert.ok(tipo, 'no está en tipos.ts');
+    assert.equal(tipo.grupo, casos.grupo); assert.ok(tipo.icono && tipo.descripcion);
+  });
+}
+
+// ---------- EMPUJE 1: EXTENSIÓN DE TRÍCEPS POR ENCIMA DE LA CABEZA (lateral) ----------
+// Hombro en (0,0), codo 50 px por encima girado `brazo` grados, muñeca según el ángulo del codo y cadera debajo
+// con inclinación del tronco `tronco`.
+const extTri = cargarPerezoso('../.test-build/ejercicios/extensionTriceps.js');
+function construirExtTri(a, { brazo = 0, tronco = 0, cadera = true, perdida = false }) {
+  const h = punto(0, 0), c = punto(50 * Math.sin(rad(brazo)), -50 * Math.cos(rad(brazo)), perdida ? 0.5 : 1);
+  return { hombro: h, codo: c, muneca: tercerPunto(h, c, a),
+    cadera: cadera ? punto(100 * Math.sin(rad(tronco)), 100 * Math.cos(rad(tronco))) : null };
+}
+pruebasEjercicio('extensión de tríceps', () => extTri.DEFINICION_EXTENSION_TRICEPS, construirExtTri, {
+  id: 'extension-triceps', grupo: 'empuje',
+  completa: [165, 125, 95, 65, 95, 125, 165],
+  parcial: [165, 125, 100, 90, 100, 125, 165],
+  avisos: [
+    { id: 'codo', activa: [165, [125, { brazo: 30 }], [95, { brazo: 30 }], [65, { brazo: 30 }], 95, 125, 165],
+      noActiva: [165, [125, { brazo: 30 }], [95, { brazo: 30 }], 65, 95, [125, { brazo: 15 }], 165] },
+    { id: 'tronco', activa: [165, [125, { tronco: 25 }], [95, { tronco: 25 }], [65, { tronco: 25 }], 95, 125, 165],
+      noActiva: [165, [125, { tronco: 25 }], [95, { tronco: 25 }], 65, [95, { tronco: 10 }], 125, 165],
+      noEvaluado: [165, 125, [95, { cadera: false }], 65, 95, 125, 165] },
+  ],
 });

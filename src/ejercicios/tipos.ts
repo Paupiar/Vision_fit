@@ -30,7 +30,8 @@ export type EjercicioId =
   "flexiones" |
   "zancada" |
   "elevaciones-laterales" |
-  "sentadilla-frontal";
+  "sentadilla-frontal" |
+  "extension-triceps";
 
 
 // --------------------------------------------------
@@ -241,6 +242,29 @@ export const EJERCICIOS:
 
       nombre:
         "Sentadilla frontal",
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // EXTENSIÓN DE TRÍCEPS (empuje). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "extension-triceps",
+
+      grupo:
+        "empuje",
+
+      nombre:
+        "Extensión de tríceps",
+
+      icono: "⤒",
+      descripcion: "Codo estable sobre la cabeza",
+      usaLado: true,
 
       disponible:
         true

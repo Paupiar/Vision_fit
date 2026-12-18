@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_EXTENSION_TRICEPS } from '../ejercicios/extensionTriceps';
+import { LANDMARKS_EXTENSION_TRICEPS } from '../ejercicios/landmarks';
 import { analizarZancada, calcularResumenSesionZancada, crearEstadoZancada, interrumpirZancada } from '../ejercicios/zancada';
 
 // Puntos ya convertidos a píxeles, por nombre. null = el punto no es válido en este fotograma.
@@ -321,12 +323,28 @@ export function adaptadorDesdeDefinicion(d: DefinicionEjercicio, v: VistaEjercic
   };
 }
 
+// EXTENSIÓN DE TRÍCEPS (lateral)
+const ADAPTADOR_EXTENSION_TRICEPS = adaptadorDesdeDefinicion(DEFINICION_EXTENSION_TRICEPS, {
+  nombre: 'extensión de tríceps', puntos: lado => LANDMARKS_EXTENSION_TRICEPS[lado],
+  obligatorios: ['hombro', 'codo', 'muneca'],
+  conexiones: [['hombro', 'codo'], ['codo', 'muneca'], ['hombro', 'cadera']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de la extensión de tríceps.',
+  instrucciones: ['Coloca la cámara de lado, a la altura del pecho, a unos 2 metros.',
+    'El brazo que trabaja debe mirar a la cámara: hombro, codo, muñeca y cadera visibles.',
+    'Deja espacio por encima de la cabeza para el brazo extendido.',
+    'Empieza con el brazo extendido por encima de la cabeza.'],
+  valorDetalle: lado => `Brazo ${lado}`,
+  mensajeCuentaAtras: 'Extiende el brazo por encima de la cabeza. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra el brazo y la cadera',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
   zancada: ADAPTADOR_ZANCADA,
   'elevaciones-laterales': ADAPTADOR_ELEVACIONES,
   'sentadilla-frontal': ADAPTADOR_SENTADILLA_FRONTAL,
+  'extension-triceps': ADAPTADOR_EXTENSION_TRICEPS,
 };
 
 // ==================================================
