@@ -38,7 +38,8 @@ export type EjercicioId =
   "flexiones-pica" |
   "remo-barra" |
   "remo-mancuerna" |
-  "dominadas";
+  "dominadas" |
+  "remo-invertido";
 
 
 // --------------------------------------------------
@@ -433,6 +434,29 @@ export const EJERCICIOS:
       icono: "🧗",
       descripcion: "Codos de frente; barbilla y simetría",
       usaLado: false,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // REMO INVERTIDO (tiron). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "remo-invertido",
+
+      grupo:
+        "tiron",
+
+      nombre:
+        "Remo invertido",
+
+      icono: "🪢",
+      descripcion: "Codo de lado; cuerpo recto",
+      usaLado: true,
 
       disponible:
         true

@@ -300,3 +300,16 @@ const PUNTOS_DOMINADAS = {
   munecaIzquierda: 15, munecaDerecha: 16
 };
 export const LANDMARKS_DOMINADAS = { izquierdo: PUNTOS_DOMINADAS, derecho: PUNTOS_DOMINADAS };
+
+
+// ==================================================
+// REMO INVERTIDO (vista lateral)
+// ==================================================
+// IZQUIERDO: 11 hombro, 13 codo, 15 muñeca, 23 cadera, 27 tobillo (opcional)
+// DERECHO:   12 hombro, 14 codo, 16 muñeca, 24 cadera, 28 tobillo (opcional)
+// ==================================================
+
+export const LANDMARKS_REMO_INVERTIDO = {
+  izquierdo: { hombro: 11, codo: 13, muneca: 15, cadera: 23, tobillo: 27 },
+  derecho: { hombro: 12, codo: 14, muneca: 16, cadera: 24, tobillo: 28 }
+};

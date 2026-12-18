@@ -161,3 +161,12 @@ export const PARAMETROS_DOMINADAS = {
   conteo: { reposo: 150, inicio: 135, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 },
   alturaMinimaBarbilla: 0, diferenciaMaximaCodos: 15, porcentajeAsimetria: 20,
 };
+// REMO INVERTIDO (lateral, ángulo del codo). A calibrar:
+// - conteo: reposo >= 150 (brazos extendidos), inicio <= 135, objetivo <= 90; excursión mínima 30º
+// - inclinacionMinimaTronco 30: postura para empezar (cuerpo inclinado bajo la barra)
+// - desviacionMaximaCadera 20: hombro-cadera-tobillo no debe alejarse más de 20º de la línea recta
+// - framesErrorConsecutivos 3: persistencia del aviso
+export const PARAMETROS_REMO_INVERTIDO = {
+  conteo: { reposo: 150, inicio: 135, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 },
+  inclinacionMinimaTronco: 30, desviacionMaximaCadera: 20, framesErrorConsecutivos: 3,
+};

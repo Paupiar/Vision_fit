@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_REMO_INVERTIDO } from '../ejercicios/remoInvertido';
+import { LANDMARKS_REMO_INVERTIDO } from '../ejercicios/landmarks';
 import { DEFINICION_DOMINADAS } from '../ejercicios/dominadas';
 import { LANDMARKS_DOMINADAS } from '../ejercicios/landmarks';
 import { DEFINICION_REMO_MANCUERNA } from '../ejercicios/remo';
@@ -456,6 +458,20 @@ const ADAPTADOR_DOMINADAS = adaptadorDesdeDefinicion(DEFINICION_DOMINADAS, {
   mensajeInicial: 'Colócate de frente y muestra los brazos y la cara',
 });
 
+// REMO INVERTIDO (lateral)
+const ADAPTADOR_REMO_INVERTIDO = adaptadorDesdeDefinicion(DEFINICION_REMO_INVERTIDO, {
+  nombre: 'remo invertido', puntos: lado => LANDMARKS_REMO_INVERTIDO[lado],
+  obligatorios: ['hombro', 'codo', 'muneca', 'cadera'],
+  conexiones: [['hombro', 'codo'], ['codo', 'muneca'], ['hombro', 'cadera'], ['cadera', 'tobillo']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis del remo invertido.',
+  instrucciones: ['Coloca la cámara de lado, a la altura de la barra baja, a unos 2-3 metros.',
+    'El lado elegido debe mirar a la cámara: encuadra el cuerpo entero, de las manos a los pies.',
+    'Cuélgate bajo la barra con el cuerpo recto y los brazos extendidos.'],
+  valorDetalle: lado => `Lado ${lado}`,
+  mensajeCuentaAtras: 'Cuélgate bajo la barra con los brazos extendidos. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra el cuerpo entero',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -470,6 +486,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'remo-barra': ADAPTADOR_REMO_BARRA,
   'remo-mancuerna': ADAPTADOR_REMO_MANCUERNA,
   'dominadas': ADAPTADOR_DOMINADAS,
+  'remo-invertido': ADAPTADOR_REMO_INVERTIDO,
 };
 
 // ==================================================

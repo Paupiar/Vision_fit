@@ -862,3 +862,28 @@ test('dominadas: con los brazos abajo (no colgado) no cuenta', () => {
   ejecutarSecuencia(d, e, abajo, [165, 130, 105, 85, 105, 130, 165].map(v => [v, {}]));
   assert.equal(e.historial.length, 0);
 });
+
+// ---------- TIRÓN 4: REMO INVERTIDO (lateral, cuerpo inclinado bajo la barra) ----------
+// Cadera en (0,0), hombro a 100 px con inclinación `tronco` (70º por defecto), brazo hacia la barra (arriba) y
+// muñeca según el ángulo del codo; tobillo colocado para que hombro-cadera-tobillo = `cadera` (180 = recto).
+const remoInv = cargarPerezoso('../.test-build/ejercicios/remoInvertido.js');
+function construirRemoInv(a, { tronco = 70, cadera = 180, tobillo = true, perdida = false }) {
+  const cad = punto(0, 0), h = punto(100 * Math.sin(rad(tronco)), -100 * Math.cos(rad(tronco)));
+  const c = punto(h.x, h.y - 50, perdida ? 0.5 : 1);
+  return { hombro: h, codo: c, muneca: tercerPunto(h, c, a), cadera: cad, tobillo: tobillo ? tercerPunto(h, cad, cadera) : null };
+}
+pruebasEjercicio('remo invertido', () => remoInv.DEFINICION_REMO_INVERTIDO, construirRemoInv, {
+  id: 'remo-invertido', grupo: 'tiron',
+  completa: [165, 130, 105, 85, 105, 130, 165],
+  parcial: [165, 130, 115, 110, 115, 130, 165],
+  avisos: [
+    { id: 'cadera', activa: [165, [130, { cadera: 150 }], [105, { cadera: 150 }], [85, { cadera: 150 }], 105, 130, 165],
+      noActiva: [165, [130, { cadera: 150 }], [105, { cadera: 150 }], [85, { cadera: 165 }], 105, 130, 165],
+      noEvaluado: [165, 130, [105, { tobillo: false }], 85, 105, 130, 165] },
+  ],
+});
+test('remo invertido: de pie (tronco casi vertical) no cuenta', () => {
+  const d = remoInv.DEFINICION_REMO_INVERTIDO, e = motor.crearEstadoEjercicio(d);
+  ejecutarSecuencia(d, e, construirRemoInv, [165, 130, 105, 85, 105, 130, 165].map(v => [v, { tronco: 10 }]));
+  assert.equal(e.historial.length, 0);
+});
