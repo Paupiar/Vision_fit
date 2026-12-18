@@ -736,3 +736,25 @@ pruebasEjercicio('elevaciones frontales', () => elevFront.DEFINICION_ELEVACIONES
       noActiva: [15, [45, { tronco: 25 }], [65, { tronco: 25 }], 85, [65, { tronco: 10 }], 45, 15] },
   ],
 });
+
+// ---------- EMPUJE 3: PATADA DE TRÍCEPS (lateral, tronco inclinado) ----------
+// Hombro en (0,0), cadera con inclinación `tronco` (60º por defecto), brazo paralelo al tronco (+`brazo` grados)
+// y muñeca según el ángulo del codo.
+const patada = cargarPerezoso('../.test-build/ejercicios/patadaTriceps.js');
+function construirPatada(a, { brazo = 0, tronco = 60, cadera = true, perdida = false }) {
+  const h = punto(0, 0), u = rad(60 + brazo), c = punto(50 * Math.sin(u), 50 * Math.cos(u), perdida ? 0.5 : 1);
+  return { hombro: h, codo: c, muneca: tercerPunto(h, c, a),
+    cadera: cadera ? punto(100 * Math.sin(rad(tronco)), 100 * Math.cos(rad(tronco))) : null };
+}
+pruebasEjercicio('patada de tríceps', () => patada.DEFINICION_PATADA_TRICEPS, construirPatada, {
+  id: 'patada-triceps', grupo: 'empuje',
+  completa: [90, 115, 135, 155, 135, 115, 90],
+  parcial: [90, 115, 125, 130, 125, 115, 90],
+  avisos: [
+    { id: 'codo', activa: [90, [115, { brazo: 30 }], [135, { brazo: 30 }], [155, { brazo: 30 }], 135, 115, 90],
+      noActiva: [90, [115, { brazo: 30 }], [135, { brazo: 30 }], 155, [135, { brazo: 15 }], 115, 90] },
+    { id: 'tronco', activa: [90, [115, { tronco: 15 }], [135, { tronco: 15 }], [155, { tronco: 15 }], 135, 115, 90],
+      noActiva: [90, [115, { tronco: 15 }], [135, { tronco: 15 }], 155, [135, { tronco: 35 }], 115, 90],
+      noEvaluado: [90, 115, [135, { cadera: false }], 155, 135, 115, 90] },
+  ],
+});

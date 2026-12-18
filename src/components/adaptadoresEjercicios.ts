@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_PATADA_TRICEPS } from '../ejercicios/patadaTriceps';
+import { LANDMARKS_PATADA_TRICEPS } from '../ejercicios/landmarks';
 import { DEFINICION_ELEVACIONES_FRONTALES } from '../ejercicios/elevacionesFrontales';
 import { LANDMARKS_ELEVACIONES_FRONTALES } from '../ejercicios/landmarks';
 import { DEFINICION_EXTENSION_TRICEPS } from '../ejercicios/extensionTriceps';
@@ -355,6 +357,21 @@ const ADAPTADOR_ELEVACIONES_FRONTALES = adaptadorDesdeDefinicion(DEFINICION_ELEV
   mensajeInicial: 'Colócate de lado y muestra el brazo y la cadera',
 });
 
+// PATADA DE TRÍCEPS (lateral)
+const ADAPTADOR_PATADA_TRICEPS = adaptadorDesdeDefinicion(DEFINICION_PATADA_TRICEPS, {
+  nombre: 'patada de tríceps', puntos: lado => LANDMARKS_PATADA_TRICEPS[lado],
+  obligatorios: ['hombro', 'codo', 'muneca'],
+  conexiones: [['hombro', 'codo'], ['codo', 'muneca'], ['hombro', 'cadera']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de la patada de tríceps.',
+  instrucciones: ['Coloca la cámara de lado, a la altura de la cadera, a unos 2 metros.',
+    'El brazo que trabaja debe mirar a la cámara: hombro, codo, muñeca y cadera visibles.',
+    'Inclina el tronco hacia delante (apoyado en un banco si quieres) con el brazo pegado al cuerpo.',
+    'Empieza con el codo flexionado.'],
+  valorDetalle: lado => `Brazo ${lado}`,
+  mensajeCuentaAtras: 'Inclina el tronco y flexiona el codo. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra el brazo y la cadera',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -363,6 +380,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'sentadilla-frontal': ADAPTADOR_SENTADILLA_FRONTAL,
   'extension-triceps': ADAPTADOR_EXTENSION_TRICEPS,
   'elevaciones-frontales': ADAPTADOR_ELEVACIONES_FRONTALES,
+  'patada-triceps': ADAPTADOR_PATADA_TRICEPS,
 };
 
 // ==================================================

@@ -111,3 +111,12 @@ export const PARAMETROS_ELEVACIONES_FRONTALES = {
   conteo: { reposo: 30, inicio: 40, objetivo: 80, excursionMinima: 25, framesMovimientoMinimos: 3 },
   alturaMaxima: 105, cambioMaximoTronco: 15, framesErrorConsecutivos: 3,
 };
+// PATADA DE TRÍCEPS / KICKBACK (lateral, ángulo del codo que sube). A calibrar:
+// - conteo: reposo <= 100 (codo flexionado), inicio >= 110, objetivo >= 150 (antebrazo extendido); excursión mínima 25º
+// - giroMaximoBrazo 20: el brazo (hombro -> codo) no debe girar más de 20º respecto al reposo
+// - inclinacionMinimaTronco 30: con menos de 30º respecto a la vertical, el tronco está demasiado erguido
+// - framesErrorConsecutivos 3: persistencia de los dos avisos
+export const PARAMETROS_PATADA_TRICEPS = {
+  conteo: { reposo: 100, inicio: 110, objetivo: 150, excursionMinima: 25, framesMovimientoMinimos: 3 },
+  giroMaximoBrazo: 20, inclinacionMinimaTronco: 30, framesErrorConsecutivos: 3,
+};

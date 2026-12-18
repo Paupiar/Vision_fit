@@ -226,3 +226,16 @@ export const LANDMARKS_ELEVACIONES_FRONTALES = {
   izquierdo: { hombro: 11, codo: 13, cadera: 23 },
   derecho: { hombro: 12, codo: 14, cadera: 24 }
 };
+
+
+// ==================================================
+// PATADA DE TRÍCEPS (vista lateral)
+// ==================================================
+// IZQUIERDO: 11 hombro, 13 codo, 15 muñeca, 23 cadera
+// DERECHO:   12 hombro, 14 codo, 16 muñeca, 24 cadera
+// ==================================================
+
+export const LANDMARKS_PATADA_TRICEPS = {
+  izquierdo: { hombro: 11, codo: 13, muneca: 15, cadera: 23 },
+  derecho: { hombro: 12, codo: 14, muneca: 16, cadera: 24 }
+};

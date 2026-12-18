@@ -32,7 +32,8 @@ export type EjercicioId =
   "elevaciones-laterales" |
   "sentadilla-frontal" |
   "extension-triceps" |
-  "elevaciones-frontales";
+  "elevaciones-frontales" |
+  "patada-triceps";
 
 
 // --------------------------------------------------
@@ -288,6 +289,29 @@ export const EJERCICIOS:
 
       icono: "⤴",
       descripcion: "Altura del brazo y tronco quieto",
+      usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // PATADA DE TRÍCEPS (empuje). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "patada-triceps",
+
+      grupo:
+        "empuje",
+
+      nombre:
+        "Patada de tríceps",
+
+      icono: "↩",
+      descripcion: "Extensión del codo con el brazo fijo",
       usaLado: true,
 
       disponible:
