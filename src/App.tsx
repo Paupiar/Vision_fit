@@ -96,9 +96,6 @@ const MOSTRAR_BOTON_METRICAS_RENDIMIENTO =
 
   false;
 
-// Icono decorativo de cada grupo de ejercicios.
-const ICONO_GRUPO: Record<GrupoEjercicioId, string> = { empuje: "💪", tiron: "🧗", piernas: "🦵" };
-
 // Icono y descripción corta de cada ejercicio para las tarjetas de la pantalla de inicio.
 function obtenerIconoEjercicio(
 
@@ -214,6 +211,46 @@ function obtenerDescripcionEjercicio(
 
 }
 
+// Pasos del asistente de la pantalla de inicio.
+type Paso = 1 | 2 | 3;
+
+// ¿El ejercicio necesita elegir lado? Es la misma condición que usaba mostrarSelectorLado,
+// sacada a una función para poder consultarla en el momento de elegir el ejercicio.
+function necesitaLado(
+
+  ejercicio: EjercicioId | null
+
+): boolean {
+
+  return (
+
+    ejercicio ===
+
+      "curl" ||
+
+    ejercicio ===
+
+      "sentadilla" ||
+
+    // Ejercicios nuevos de vista lateral: se sigue el lado que mira a la cámara.
+    ejercicio ===
+
+      "flexiones" ||
+
+    // Zancada: el lado es el de la pierna delantera.
+    ejercicio ===
+
+      "zancada" ||
+
+    // Ejercicios Push / Pull / Legs nuevos: lo indica usaLado en tipos.ts.
+    EJERCICIOS.some(function (e) {
+
+      return e.id === ejercicio && e.usaLado === true;
+
+    }));
+
+}
+
 // PANTALLA PRINCIPAL. Guarda lo que elige el usuario (ejercicio, lado y fuente: cámara o vídeo)
 // y monta CameraPreview o VideoPreview con esas opciones. No analiza nada: solo coordina.
 function App() {
@@ -239,11 +276,18 @@ function App() {
     );
 
   // ==================================================
-  // GRUPO ABIERTO (EMPUJE / TIRÓN / PIERNAS)
+  // ASISTENTE: PASO ACTUAL Y GRUPO VISIBLE (solo interfaz)
   // ==================================================
-  // Primero se elige el grupo y después aparecen sus ejercicios. null = ningún grupo abierto.
-  const [grupoAbierto, setGrupoAbierto] = useState<GrupoEjercicioId | null>(null);
-  const grupoActivo = GRUPOS_EJERCICIO.find(function (g) { return g.id === grupoAbierto; }) ?? null;
+  // paso: pantalla del asistente que se ve (1 ejercicio, 2 lado, 3 fuente).
+  // pasoMaximo: el paso más avanzado alcanzado con la selección actual; hasta él se puede volver pulsando la barra.
+  // grupoVisible: pestaña del control segmentado (empuje, tirón o piernas).
+  // Nada de esto cambia el análisis: solo decide qué parte de la configuración se muestra.
+  const [paso, setPaso] = useState<Paso>(1);
+  const [pasoMaximo, setPasoMaximo] = useState<Paso>(1);
+  const [grupoVisible, setGrupoVisible] = useState<GrupoEjercicioId>("empuje");
+  // Título del paso: recibe el foco al cambiar de paso (teclado y lectores de pantalla).
+  const tituloPasoRef = useRef<HTMLHeadingElement | null>(null);
+  const enfocarTituloRef = useRef(false);
 
   // ==================================================
 
@@ -399,31 +443,7 @@ function App() {
   // ==================================================
 
   const mostrarSelectorLado =
-
-    ejercicioSeleccionado ===
-
-      "curl" ||
-
-    ejercicioSeleccionado ===
-
-      "sentadilla" ||
-
-    // Ejercicios nuevos de vista lateral: se sigue el lado que mira a la cámara.
-    ejercicioSeleccionado ===
-
-      "flexiones" ||
-
-    // Zancada: el lado es el de la pierna delantera.
-    ejercicioSeleccionado ===
-
-      "zancada" ||
-
-    // Ejercicios Push / Pull / Legs nuevos: lo indica usaLado en tipos.ts.
-    EJERCICIOS.some(function (e) {
-
-      return e.id === ejercicioSeleccionado && e.usaLado === true;
-
-    });
+    necesitaLado(ejercicioSeleccionado);
 
   // ==================================================
 
@@ -1048,6 +1068,35 @@ function App() {
   }
 
   // ==================================================
+  // NAVEGACIÓN DEL ASISTENTE (solo interfaz)
+  // ==================================================
+  // Cambia de paso y pide enfocar el título del paso nuevo.
+  function irAPaso(numero: Paso) {
+    enfocarTituloRef.current = true;
+    setPaso(numero);
+  }
+  // Elegir ejercicio: usa seleccionarEjercicio tal cual y avanza al lado (si hace falta) o a la fuente.
+  function elegirEjercicio(ejercicio: EjercicioId) {
+    seleccionarEjercicio(ejercicio);
+    const siguiente: Paso = necesitaLado(ejercicio) ? 2 : 3;
+    setPasoMaximo(siguiente);
+    irAPaso(siguiente);
+  }
+  // Elegir lado: usa seleccionarLado tal cual y avanza a la fuente.
+  function elegirLado(lado: Lado) {
+    seleccionarLado(lado);
+    setPasoMaximo(3);
+    irAPaso(3);
+  }
+  // Tras cambiar de paso, el foco va al título del paso nuevo (no en la primera carga).
+  useEffect(function () {
+    if (enfocarTituloRef.current) {
+      enfocarTituloRef.current = false;
+      tituloPasoRef.current?.focus();
+    }
+  }, [paso]);
+
+  // ==================================================
 
   // LIMPIEZA DE LA APLICACIÓN
 
@@ -1087,797 +1136,243 @@ function App() {
 
   // ==================================================
 
+  // ==================================================
+  // ASISTENTE DE 3 PASOS (solo interfaz)
+  // ==================================================
+  // Datos de cada paso para la barra superior. El paso 2 se marca "no necesario" si el ejercicio no usa lado.
+  const ladoNoNecesario = ejercicioSeleccionado !== null && !mostrarSelectorLado;
+  const PASOS: { numero: Paso; nombre: string; noNecesario: boolean }[] = [
+    { numero: 1, nombre: "Ejercicio", noNecesario: false },
+    { numero: 2, nombre: "Lado", noNecesario: ladoNoNecesario },
+    { numero: 3, nombre: "Fuente", noNecesario: false }
+  ];
+  const ejercicioActual = EJERCICIOS.find(function (e) { return e.id === ejercicioSeleccionado; }) ?? null;
+  const grupoActual = GRUPOS_EJERCICIO.find(function (g) { return g.id === grupoVisible; }) ?? GRUPOS_EJERCICIO[0];
+
   return (
 
-    <main>
+    <main className="app">
 
-      <div className="vision-fit-page">
+      <div className="app-shell">
 
-        <div className="vision-fit-content">
-
-      {/* ==============================================
-
-          CABECERA
-
-          ============================================== */}
-
-      <div className="vision-fit-header">
-
-        <div className="vision-fit-hero-copy">
-
-          <p className="vision-fit-kicker">
-
-            ANÁLISIS DE MOVIMIENTO
-
-          </p>
-
-          <h1>
-
-            VISIÓN FIT
-
+        {/* ============================================
+            CABECERA COMPACTA
+            ============================================ */}
+        <header className="app-header">
+          <h1 className="app-logo">
+            <span className="app-logo-mark" aria-hidden="true" />
+            Visión Fit
           </h1>
-
-          <p className="vision-fit-hero-description">
-
-            Selecciona un ejercicio y recibe feedback visual sobre tu movimiento
-
-            mientras entrenas.
-
+          <p className="app-tagline">
+            Analiza tu técnica en directo o a partir de un vídeo.
           </p>
-
-        </div>
+        </header>
 
         {/* ============================================
-
-            SELECTOR DE EJERCICIO
-
-            ============================================ */}
-
-        <section className="exercise-selector exercise-selector-main">
-
-          <div className="selector-heading">
-
-            <div>
-
-              <h2>
-
-                Elige el ejercicio
-
-              </h2>
-
-              <p>
-
-                Selecciona qué movimiento quieres analizar.
-
-              </p>
-
-            </div>
-
-            <span className="selector-state">
-
-              {ejercicioSeleccionado === null ? "Pendiente" : "Seleccionado"}
-
-            </span>
-
-          </div>
-
-          {/* PASO 1: elegir el grupo (empuje, tirón o piernas). Cada botón despliega sus ejercicios debajo;
-              aria-expanded indica a los lectores de pantalla si el grupo está abierto. */}
-          <div className="exercise-buttons exercise-group-buttons">
-
-            {GRUPOS_EJERCICIO.map(function (grupo) {
-
-              const abierto = grupo.id === grupoAbierto;
-              const cantidad = EJERCICIOS.filter(function (e) { return e.grupo === grupo.id; }).length;
-
+            BARRA DE PASOS
+            ============================================
+            aria-current="step" marca el paso actual. Los pasos ya alcanzados se pueden
+            pulsar para volver; el resto se muestran como texto. */}
+        <nav className="wizard-steps" aria-label="Pasos de la configuración">
+          <ol>
+            {PASOS.map(function (p) {
+              const actual = p.numero === paso;
+              const completado = !actual && !p.noNecesario && p.numero <= pasoMaximo;
+              const clase = "wizard-step" + (actual ? " is-current" : "") + (completado ? " is-done" : "")
+                + (p.noNecesario ? " is-skipped" : "");
+              const contenido = <>
+                <span className="wizard-step-number vf-num" aria-hidden="true">{p.numero}</span>
+                <span className="wizard-step-text">
+                  <span className="wizard-step-name">{p.nombre}</span>
+                  {p.noNecesario ? <span className="wizard-step-note">No necesario</span> : null}
+                </span>
+              </>;
               return (
-
-                <button
-                  key={grupo.id}
-                  type="button"
-                  aria-expanded={abierto}
-                  aria-controls={"ejercicios-" + grupo.id}
-                  onClick={function () {
-                    // Al pulsar el grupo abierto se cierra; si no, se abre ese.
-                    setGrupoAbierto(abierto ? null : grupo.id);
-                  }}
-                  className={"exercise-button exercise-group-button" + (abierto ? " exercise-button-active" : "")}
-                >
-
-                  <span className="exercise-button-icon" aria-hidden="true">
-                    {ICONO_GRUPO[grupo.id]}
-                  </span>
-
-                  <span className="exercise-button-copy">
-                    <strong>
-                      {grupo.nombre}{" "}
-                      <span className="exercise-group-english">{grupo.nombreIngles}</span>
-                    </strong>
-                    <small>{cantidad} ejercicios · {grupo.descripcion}</small>
-                  </span>
-
-                  <span className="exercise-button-arrow" aria-hidden="true">
-                    {abierto ? "▲" : "▼"}
-                  </span>
-
-                </button>
-
+                <li key={p.numero} className={clase}>
+                  {completado ? (
+                    <button type="button" className="wizard-step-control" onClick={function () { irAPaso(p.numero); }}>
+                      <span className="vf-sr-only">Volver al paso </span>
+                      {contenido}
+                    </button>
+                  ) : (
+                    <span className="wizard-step-control" aria-current={actual ? "step" : undefined}>
+                      {contenido}
+                    </span>
+                  )}
+                </li>
               );
-
             })}
-
-          </div>
-
-          {/* PASO 2: ejercicios del grupo abierto. Hasta elegir un grupo se muestra una indicación. */}
-          {grupoActivo === null ? (
-
-            <p className="exercise-group-hint">
-              Elige empuje, tirón o piernas para ver sus ejercicios.
-            </p>
-
-          ) : (
-
-            <div
-              id={"ejercicios-" + grupoActivo.id}
-              className="exercise-group"
-              role="group"
-              aria-labelledby={"grupo-" + grupoActivo.id}
-            >
-
-              <div className="exercise-group-heading">
-                <h3 id={"grupo-" + grupoActivo.id}>
-                  {grupoActivo.nombre}{" "}
-                  <span className="exercise-group-english">{grupoActivo.nombreIngles}</span>
-                </h3>
-                <p>{grupoActivo.descripcion}</p>
-              </div>
-
-          <div className="exercise-buttons">
-
-            {EJERCICIOS.filter(function (ejercicio) {
-
-              return ejercicio.grupo === grupoActivo.id;
-
-            }).map(
-
-              function (ejercicio) {
-
-                const seleccionado =
-
-                  ejercicio.id ===
-
-                  ejercicioSeleccionado;
-
-                return (
-
-                  <button
-
-                    key={
-
-                      ejercicio.id
-
-                    }
-
-                    type="button"
-
-                    // Accesibilidad: el lector de pantalla anuncia qué ejercicio está seleccionado.
-                    aria-pressed={
-
-                      seleccionado
-
-                    }
-
-                    disabled={
-
-                      !ejercicio.disponible
-
-                    }
-
-                    onClick={
-
-                      function () {
-
-                        seleccionarEjercicio(
-
-                          ejercicio.id
-
-                        );
-
-                      }
-
-                    }
-
-                    className={
-
-                      "exercise-button exercise-" +
-
-                      ejercicio.id +
-
-                      (seleccionado
-
-                        ? " exercise-button-active"
-
-                        : "")
-
-                    }
-
-                  >
-
-                    <span className="exercise-button-icon" aria-hidden="true">
-
-                      {obtenerIconoEjercicio(ejercicio.id)}
-
-                    </span>
-
-                    <span className="exercise-button-copy">
-
-                      <strong>
-
-                        {ejercicio.nombre}
-
-                      </strong>
-
-                      <small>
-
-                        {ejercicio.disponible
-
-                          ? obtenerDescripcionEjercicio(ejercicio.id)
-
-                          : "Disponible próximamente"}
-
-                      </small>
-
-                    </span>
-
-                    <span className="exercise-button-arrow" aria-hidden="true">
-
-                      →
-
-                    </span>
-
-                    {!ejercicio.disponible ? (
-
-                      <span className="exercise-button-badge">
-
-                        Próximamente
-
-                      </span>
-
-                    ) : null}
-
-                  </button>
-
-                );
-
-              }
-
-            )}
-
-          </div>
-
-            </div>
-
+          </ol>
+        </nav>
+
+        {/* Resumen de lo elegido (p. ej. "Sentadilla · Derecho"). */}
+        <p className="wizard-summary">
+          {ejercicioActual === null ? "Elige un ejercicio para empezar." : (
+            <>
+              <strong>{ejercicioActual.nombre}</strong>
+              {mostrarSelectorLado ? " · " + (ladoSeleccionado === "derecho" ? "Derecho" : "Izquierdo") : null}
+            </>
           )}
-
-        </section>
+        </p>
 
         {/* ============================================
-
-            SELECTOR DE LADO
-
+            PASO 1: EJERCICIO
             ============================================ */}
+        {paso === 1 ? (
+          <section className="wizard-panel" aria-labelledby="titulo-paso" key="paso-1">
+            <h2 id="titulo-paso" ref={tituloPasoRef} tabIndex={-1}>Elige el ejercicio</h2>
+            <p className="wizard-panel-intro">Selecciona qué movimiento quieres analizar.</p>
 
-        {mostrarSelectorLado ? (
-
-          <section className="exercise-selector side-selector">
-
-            <div className="selector-heading selector-heading-compact">
-
-              <div>
-
-                <h2>
-
-                  Elige el lado
-
-                </h2>
-
-                <p>
-
-                  Indica qué lado debe seguir la cámara.
-
-                </p>
-
-              </div>
-
-              <span className="selector-state">
-
-                {ladoSeleccionado === "derecho" ? "Derecho" : "Izquierdo"}
-
-              </span>
-
+            {/* Control segmentado: filtra la cuadrícula por grupo. */}
+            <div className="segmented" role="group" aria-label="Grupo de ejercicios">
+              {GRUPOS_EJERCICIO.map(function (grupo) {
+                const activo = grupo.id === grupoVisible;
+                return (
+                  <button key={grupo.id} type="button" aria-pressed={activo}
+                    className={"segmented-option" + (activo ? " is-active" : "")}
+                    onClick={function () { setGrupoVisible(grupo.id); }}>
+                    <span className="segmented-name">{grupo.nombre}</span>
+                    <span className="segmented-english" lang="en">{grupo.nombreIngles}</span>
+                  </button>
+                );
+              })}
             </div>
+            <p className="segmented-description">{grupoActual.descripcion}</p>
 
-            <div className="exercise-buttons side-buttons">
-
-              <button
-
-                type="button"
-
-                // Accesibilidad: anuncia qué lado está seleccionado.
-
-                aria-pressed={
-
-                  ladoSeleccionado === "izquierdo"
-
-                }
-
-                onClick={
-
-                  function () {
-
-                    seleccionarLado(
-
-                      "izquierdo"
-
-                    );
-
-                  }
-
-                }
-
-                className={
-
-                  ladoSeleccionado === "izquierdo"
-
-                    ? "exercise-button side-button exercise-button-active"
-
-                    : "exercise-button side-button"
-
-                }
-
-              >
-
-                <span className="side-button-icon" aria-hidden="true">←</span>
-
-                Izquierdo
-
-              </button>
-
-              <button
-
-                type="button"
-
-                // Accesibilidad: anuncia qué lado está seleccionado.
-
-                aria-pressed={
-
-                  ladoSeleccionado === "derecho"
-
-                }
-
-                onClick={
-
-                  function () {
-
-                    seleccionarLado(
-
-                      "derecho"
-
-                    );
-
-                  }
-
-                }
-
-                className={
-
-                  ladoSeleccionado === "derecho"
-
-                    ? "exercise-button side-button exercise-button-active"
-
-                    : "exercise-button side-button"
-
-                }
-
-              >
-
-                <span className="side-button-icon" aria-hidden="true">→</span>
-
-                Derecho
-
-              </button>
-
-            </div>
-
+            {/* Cuadrícula de tarjetas del grupo elegido. */}
+            <ul className="exercise-grid" aria-label={"Ejercicios de " + grupoActual.nombre.toLowerCase()}>
+              {EJERCICIOS.filter(function (e) { return e.grupo === grupoVisible; }).map(function (ejercicio) {
+                const seleccionado = ejercicio.id === ejercicioSeleccionado;
+                return (
+                  <li key={ejercicio.id}>
+                    <button type="button" aria-pressed={seleccionado} disabled={!ejercicio.disponible}
+                      className={"choice-card exercise-card" + (seleccionado ? " is-selected" : "")}
+                      onClick={function () { elegirEjercicio(ejercicio.id); }}>
+                      <span className="choice-card-icon" aria-hidden="true">
+                        {obtenerIconoEjercicio(ejercicio.id)}
+                      </span>
+                      <span className="choice-card-copy">
+                        <strong>{ejercicio.nombre}</strong>
+                        <span>
+                          {ejercicio.disponible ? obtenerDescripcionEjercicio(ejercicio.id) : "Disponible próximamente"}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
-
         ) : null}
 
         {/* ============================================
-
-            FUENTE DE ANÁLISIS
-
+            PASO 2: LADO (solo si el ejercicio lo necesita)
             ============================================ */}
-
-        {ejercicioSeleccionado !==
-
-        null ? (
-
-          <section className="analysis-source-selector">
-
-            <div className="selector-heading selector-heading-compact">
-
-              <div>
-
-                <h2>
-
-                  Configura el análisis
-
-                </h2>
-
-                <p>
-
-                  Elige una fuente para empezar la sesión.
-
-                </p>
-
-              </div>
-
-              <span className="selector-state">
-
-                {hayAnalisis ? "Sesión activa" : "Listo para empezar"}
-
-              </span>
-
+        {paso === 2 && mostrarSelectorLado ? (
+          <section className="wizard-panel" aria-labelledby="titulo-paso" key="paso-2">
+            <h2 id="titulo-paso" ref={tituloPasoRef} tabIndex={-1}>Elige el lado</h2>
+            <p className="wizard-panel-intro">Indica qué lado debe seguir la cámara.</p>
+            <div className="side-grid">
+              {(["izquierdo", "derecho"] as Lado[]).map(function (lado) {
+                const seleccionado = ladoSeleccionado === lado;
+                return (
+                  <button key={lado} type="button" aria-pressed={seleccionado}
+                    className={"choice-card choice-card-large side-card" + (seleccionado ? " is-selected" : "")}
+                    onClick={function () { elegirLado(lado); }}>
+                    <span className="choice-card-icon choice-card-icon-large" aria-hidden="true">
+                      {lado === "izquierdo" ? "←" : "→"}
+                    </span>
+                    <span className="choice-card-copy">
+                      <strong>{lado === "izquierdo" ? "Izquierdo" : "Derecho"}</strong>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+          </section>
+        ) : null}
 
-            <div className="analysis-source-buttons">
-
-              {/* ======================================
-
-                  CÁMARA
-
-                  ====================================== */}
-
-              <button
-
-                type="button"
-
-                className={
-
-                  mostrarCamara
-
-                    ? "source-button source-button-active"
-
-                    : "source-button"
-
-                }
-
-                onClick={
-
-                  cambiarCamara
-
-                }
-
-              >
-
-                <span className="source-button-icon" aria-hidden="true">◉</span>
-
-                <span className="source-button-copy">
-
+        {/* ============================================
+            PASO 3: FUENTE DEL ANÁLISIS
+            ============================================ */}
+        {paso === 3 && ejercicioSeleccionado !== null ? (
+          <section className={"wizard-panel" + (hayAnalisis ? " is-compact" : "")} aria-labelledby="titulo-paso" key="paso-3">
+            <h2 id="titulo-paso" ref={tituloPasoRef} tabIndex={-1}>Configura el análisis</h2>
+            <p className="wizard-panel-intro">Elige una fuente para empezar la sesión.</p>
+            <div className="source-grid">
+              <button type="button" aria-pressed={mostrarCamara}
+                className={"choice-card choice-card-large source-card" + (mostrarCamara ? " is-selected" : "")}
+                onClick={cambiarCamara}>
+                <span className="choice-card-icon choice-card-icon-large" aria-hidden="true">◉</span>
+                <span className="choice-card-copy">
                   <strong>{mostrarCamara ? "Cámara activa" : "Usar cámara"}</strong>
-
-                  <small>Analiza el movimiento en directo</small>
-
+                  <span>Analiza el movimiento en directo</span>
                 </span>
-
-                <span className="source-button-arrow" aria-hidden="true">→</span>
-
               </button>
-
-              {/* ======================================
-
-                  VÍDEO
-
-                  ====================================== */}
-
-              <button
-
-                type="button"
-
-                className={
-
-                  urlVideo !== null
-
-                    ? "source-button source-button-active"
-
-                    : "source-button"
-
-                }
-
-                onClick={
-
-                  abrirSelectorVideo
-
-                }
-
-              >
-
-                <span className="source-button-icon" aria-hidden="true">▶</span>
-
-                <span className="source-button-copy">
-
+              <button type="button"
+                className={"choice-card choice-card-large source-card" + (urlVideo !== null ? " is-selected" : "")}
+                onClick={abrirSelectorVideo}>
+                <span className="choice-card-icon choice-card-icon-large" aria-hidden="true">▶</span>
+                <span className="choice-card-copy">
                   <strong>Subir un vídeo</strong>
-
-                  <small>Analiza una grabación guardada</small>
-
+                  <span>Analiza una grabación guardada</span>
                 </span>
-
-                <span className="source-button-arrow" aria-hidden="true">→</span>
-
               </button>
-
-              {/* ======================================
-
-                  REINICIAR
-
-                  ====================================== */}
-
-              {hayAnalisis ? (
-
-                <button
-
-                  type="button"
-
-                  className="source-button source-button-secondary"
-
-                  onClick={
-
-                    reiniciarAnalisisActual
-
-                  }
-
-                >
-
-                  <span className="source-button-icon" aria-hidden="true">↻</span>
-
-                  <span className="source-button-copy">
-
-                    <strong>Reiniciar análisis</strong>
-
-                    <small>Comenzar una sesión nueva</small>
-
-                  </span>
-
-                </button>
-
-              ) : null}
-
-              {/* ======================================
-
-                  MÉTRICAS DE PRUEBA
-
-                  ====================================== */}
-
-              {mostrarBotonMetricas ? (
-
-                <button
-
-                  type="button"
-
-                  onClick={
-
-                    alternarMetricasRendimiento
-
-                  }
-
-                  aria-pressed={
-
-                    mostrarMetricasRendimiento
-
-                  }
-
-                >
-
-                  {mostrarMetricasRendimiento
-
-                    ? "Ocultar métricas"
-
-                    : "Mostrar métricas"}
-
-                </button>
-
-              ) : null}
-
             </div>
 
+            {hayAnalisis || mostrarBotonMetricas ? (
+              <div className="wizard-actions">
+                {hayAnalisis ? (
+                  <button type="button" className="vf-button vf-button-secondary" onClick={reiniciarAnalisisActual}>
+                    <span aria-hidden="true">↻</span> Reiniciar análisis
+                  </button>
+                ) : null}
+                {mostrarBotonMetricas ? (
+                  <button type="button" className="vf-button vf-button-tertiary"
+                    onClick={alternarMetricasRendimiento} aria-pressed={mostrarMetricasRendimiento}>
+                    {mostrarMetricasRendimiento ? "Ocultar métricas" : "Mostrar métricas"}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
           </section>
-
         ) : null}
 
-      </div>
-
-      {/* ==============================================
-
-          INPUT OCULTO DE VÍDEO
-
-          ============================================== */}
-
-      <input
-
-        ref={
-
-          inputVideoRef
-
-        }
-
-        type="file"
-
-        accept="video/*"
-
-        onChange={
-
-          seleccionarVideo
-
-        }
-
-        style={{
-
-          display:
-
-            "none"
-
-        }}
-
-      />
-
-      {/* ==============================================
-
-          CÁMARA
-
-          ==============================================
-
-          Importante:
-
-          reinicioAnalisis NO está dentro
-
-          de la key de CameraPreview.
-
-          Así podemos reiniciar los datos
-
-          sin apagar ni volver a crear
-
-          la cámara.
-
-          ============================================== */}
-
-      {mostrarCamara &&
-
-      ejercicioSeleccionado !==
-
-        null ? (
-
-        <CameraPreview
-
-          key={
-
-            ejercicioSeleccionado +
-
-            "-" +
-
-            ladoSeleccionado
-
-          }
-
-          ejercicio={
-
-            ejercicioSeleccionado
-
-          }
-
-          lado={
-
-            ladoSeleccionado
-
-          }
-
-          reinicioId={
-
-            reinicioAnalisis
-
-          }
-
-        />
-
-      ) : null}
-
-      {/* ==============================================
-
-          VÍDEO
-
-          ==============================================
-
-          En vídeo sí añadimos
-
-          reinicioAnalisis a la key.
-
-          De esta manera React crea
-
-          una sesión completamente nueva.
-
-          ============================================== */}
-
-      {urlVideo !==
-
-        null &&
-
-      ejercicioSeleccionado !==
-
-        null ? (
-
-        <VideoPreview
-
-          key={
-
-            ejercicioSeleccionado +
-
-            "-" +
-
-            ladoSeleccionado +
-
-            "-" +
-
-            urlVideo +
-
-            "-" +
-
-            reinicioAnalisis
-
-          }
-
-          ejercicio={
-
-            ejercicioSeleccionado
-
-          }
-
-          lado={
-
-            ladoSeleccionado
-
-          }
-
-          urlVideo={
-
-            urlVideo
-
-          }
-
-          nombreVideo={
-
-            nombreVideo
-
-          }
-
-          visible={
-
-            !mostrarCamara
-
-          }
-
-          mostrarMetricasRendimiento={
-
-            MOSTRAR_BOTON_METRICAS_RENDIMIENTO &&
-
-            mostrarMetricasRendimiento
-
-          }
-
-        />
-
-      ) : null}
-
-        </div>
+        {/* ==============================================
+            INPUT OCULTO DE VÍDEO
+            ============================================== */}
+        <input ref={inputVideoRef} type="file" accept="video/*" onChange={seleccionarVideo}
+          style={{ display: "none" }} />
+
+        {/* ==============================================
+            CÁMARA
+            ==============================================
+            Importante: reinicioAnalisis NO está dentro de la key de CameraPreview.
+            Así podemos reiniciar los datos sin apagar ni volver a crear la cámara. */}
+        {mostrarCamara && ejercicioSeleccionado !== null ? (
+          <CameraPreview
+            key={ejercicioSeleccionado + "-" + ladoSeleccionado}
+            ejercicio={ejercicioSeleccionado}
+            lado={ladoSeleccionado}
+            reinicioId={reinicioAnalisis}
+          />
+        ) : null}
+
+        {/* ==============================================
+            VÍDEO
+            ==============================================
+            En vídeo sí añadimos reinicioAnalisis a la key: React crea una sesión completamente nueva. */}
+        {urlVideo !== null && ejercicioSeleccionado !== null ? (
+          <VideoPreview
+            key={ejercicioSeleccionado + "-" + ladoSeleccionado + "-" + urlVideo + "-" + reinicioAnalisis}
+            ejercicio={ejercicioSeleccionado}
+            lado={ladoSeleccionado}
+            urlVideo={urlVideo}
+            nombreVideo={nombreVideo}
+            visible={!mostrarCamara}
+            mostrarMetricasRendimiento={MOSTRAR_BOTON_METRICAS_RENDIMIENTO && mostrarMetricasRendimiento}
+          />
+        ) : null}
 
       </div>
 
