@@ -176,7 +176,8 @@ export default function EjercicioNuevoCameraPreview({ adaptador, lado, reinicioI
 // BLOQUES DE INTERFAZ COMPARTIDOS POR CÁMARA Y VÍDEO
 // ==================================================
 // Panel "Feedback actual": contador, métricas del fotograma, mensaje de movimiento y avisos técnicos.
-// El contador y el mensaje de movimiento son regiones "vivas" (aria-live) para lectores de pantalla.
+// Accesibilidad: solo el contador es una región "viva" (aria-live), porque cambia una vez por repetición.
+// El mensaje de movimiento NO lo es: puede cambiar hasta 30 veces por segundo y el lector no pararía de hablar.
 export function PanelEnDirecto(props: { etiqueta: string; repeticiones: number; metricas: MetricaVisible[];
   feedbackMovimiento: string; avisos: AvisoVisible[]; mensaje: string }) {
   return <>
@@ -195,7 +196,7 @@ export function PanelEnDirecto(props: { etiqueta: string; repeticiones: number; 
         <span>{m.etiqueta}</span><strong>{m.valor}</strong>
       </div>)}
     </div>
-    <div className="analysis-feedback-main" aria-live="polite">
+    <div className="analysis-feedback-main">
       <span>Movimiento</span>
       <strong>{props.feedbackMovimiento}</strong>
     </div>
