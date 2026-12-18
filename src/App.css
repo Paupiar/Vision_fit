@@ -4,53 +4,79 @@
 
    ================================================== */
 
-:root {
+/* Los tokens (color, tipografía, espaciado, radios, sombras) están en index.css. */
 
-  --vf-ink: #ffffff;
+/* ==================================================
+   PIEZAS BÁSICAS: TARJETA Y BOTONES
+   ================================================== */
 
-  --vf-ink-soft: #f0f0eb;
-
-  --vf-muted: #a4a49d;
-
-  --vf-line: #2c2c28;
-
-  --vf-surface: #151512;
-
-  --vf-canvas: #080808;
-
-  --vf-navy: #080808;
-
-  --vf-navy-soft: #171713;
-
-  --vf-blue: #f2c62e;
-
-  --vf-blue-dark: #c59a00;
-
-  --vf-blue-light: #2b250e;
-
-  --vf-mint: #f2c62e;
-
-  --vf-mint-light: #30270b;
-
-  --vf-amber: #f2c62e;
-
-  --vf-amber-light: #30270b;
-
-  --vf-red: #ff7973;
-
-  --vf-red-light: #351615;
-
-  --vf-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-
-  --vf-shadow-small: 0 8px 24px rgba(0, 0, 0, 0.28);
-
-  --vf-radius-xl: 28px;
-
-  --vf-radius-lg: 20px;
-
-  --vf-radius-md: 14px;
-
+/* La única forma de tarjeta de la app. */
+.vf-card {
+  border: 1px solid var(--vf-line);
+  border-radius: var(--vf-radius);
+  background: var(--vf-surface-1);
+  box-shadow: var(--vf-shadow);
 }
+
+/* Botón base: 48 px de alto como mínimo, texto de 16 px. */
+.vf-button {
+  display: inline-flex;
+  min-height: var(--vf-control-h);
+  align-items: center;
+  justify-content: center;
+  gap: var(--vf-space-2);
+  padding: 0 var(--vf-space-5);
+  border: 1px solid transparent;
+  border-radius: var(--vf-radius-sm);
+  font-size: var(--vf-fs-16);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform var(--vf-dur-fast) var(--vf-ease), opacity var(--vf-dur-fast) var(--vf-ease);
+}
+
+.vf-button:active {
+  transform: scale(0.98);
+}
+
+.vf-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Primario: amarillo con texto negro. Una acción principal por pantalla. */
+.vf-button-primary {
+  background: var(--vf-accent);
+  color: var(--vf-accent-ink);
+}
+
+/* Secundario: con borde. */
+.vf-button-secondary {
+  border-color: var(--vf-line-strong);
+  background: transparent;
+  color: var(--vf-text);
+}
+
+/* Terciario: solo texto (subrayado al pasar el ratón). */
+.vf-button-tertiary {
+  padding: 0 var(--vf-space-3);
+  background: transparent;
+  color: var(--vf-text);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+}
+
+.vf-button-tertiary:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) {
+  .vf-button-secondary:hover {
+    background: var(--vf-surface-2);
+  }
+}
+
 
 * {
 
@@ -62,7 +88,7 @@ html {
 
   min-height: 100%;
 
-  background: var(--vf-canvas);
+  background: var(--vf-bg);
 
   scroll-behavior: smooth;
 
@@ -74,9 +100,9 @@ body {
 
   min-height: 100vh;
 
-  background: var(--vf-canvas);
+  background: var(--vf-bg);
 
-  color: var(--vf-ink);
+  color: var(--vf-text);
 
 }
 
@@ -132,7 +158,7 @@ main {
 
   min-height: 100vh;
 
-  background: var(--vf-canvas);
+  background: var(--vf-bg);
 
 }
 
@@ -172,7 +198,7 @@ main {
 
   margin: 0;
 
-  color: var(--vf-blue);
+  color: var(--vf-accent);
 
   font-size: 11px;
 
@@ -228,7 +254,7 @@ main {
 
   border: 1px solid #3b3b35;
 
-  border-radius: var(--vf-radius-lg);
+  border-radius: var(--vf-radius);
 
   background: #20201c;
 
@@ -370,7 +396,7 @@ main {
 
 .source-button-active {
 
-  border-color: var(--vf-blue);
+  border-color: var(--vf-accent);
 
   background: #333329;
 
@@ -410,7 +436,7 @@ main {
 
   border-radius: 11px;
 
-  color: var(--vf-blue);
+  color: var(--vf-accent);
 
   background: #181814;
 
@@ -496,7 +522,7 @@ main {
 
   right: 10px;
 
-  color: var(--vf-blue);
+  color: var(--vf-accent);
 
   font-size: 9px;
 
@@ -526,7 +552,7 @@ main {
 
   margin-right: 9px;
 
-  color: var(--vf-blue);
+  color: var(--vf-accent);
 
   font-size: 18px;
 
@@ -576,7 +602,7 @@ main {
 
   margin: 0 0 12px;
 
-  color: var(--vf-ink);
+  color: var(--vf-text);
 
   font-size: 15px;
 
@@ -588,7 +614,7 @@ main {
 
   margin: 0 0 14px;
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
   font-size: 13px;
 
@@ -694,11 +720,11 @@ main {
 
   border: 1px solid var(--vf-line);
 
-  border-radius: var(--vf-radius-lg);
+  border-radius: var(--vf-radius);
 
-  background: var(--vf-surface);
+  background: var(--vf-surface-1);
 
-  box-shadow: var(--vf-shadow-small);
+  box-shadow: var(--vf-shadow);
 
 }
 
@@ -706,7 +732,7 @@ main {
 
   margin: 5px 0 20px;
 
-  color: var(--vf-ink);
+  color: var(--vf-text);
 
   font-size: 22px;
 
@@ -722,7 +748,7 @@ main {
 
   margin: 0 0 12px;
 
-  color: var(--vf-ink-soft);
+  color: var(--vf-text);
 
   font-size: 16px;
 
@@ -732,7 +758,7 @@ main {
 
   margin: 5px 0;
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
 }
 
@@ -740,7 +766,7 @@ main {
 
   display: block;
 
-  color: var(--vf-blue);
+  color: var(--vf-accent);
 
 }
 
@@ -790,13 +816,13 @@ main {
 
   border-radius: 15px;
 
-  background: var(--vf-blue-light);
+  background: var(--vf-accent-soft);
 
 }
 
 .analysis-repetition-counter span {
 
-  color: var(--vf-blue-dark);
+  color: var(--vf-accent);
 
   font-size: 10px;
 
@@ -812,7 +838,7 @@ main {
 
   margin-top: 3px;
 
-  color: var(--vf-blue-dark);
+  color: var(--vf-accent);
 
   font-size: 36px;
 
@@ -862,7 +888,7 @@ main {
 
   margin-bottom: 5px;
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
   font-size: 11px;
 
@@ -874,7 +900,7 @@ main {
 
 .analysis-summary-item strong {
 
-  color: var(--vf-ink);
+  color: var(--vf-text);
 
   font-size: 20px;
 
@@ -900,7 +926,7 @@ main {
 
   border-radius: 14px;
 
-  background: var(--vf-blue-light);
+  background: var(--vf-accent-soft);
 
 }
 
@@ -908,7 +934,7 @@ main {
 
   margin-bottom: 5px;
 
-  color: var(--vf-blue-dark);
+  color: var(--vf-accent);
 
   font-size: 10px;
 
@@ -922,7 +948,7 @@ main {
 
 .analysis-feedback-main strong {
 
-  color: var(--vf-ink-soft);
+  color: var(--vf-text);
 
   font-size: 17px;
 
@@ -976,7 +1002,7 @@ main {
 
 .analysis-technique-item strong {
 
-  color: var(--vf-ink-soft);
+  color: var(--vf-text);
 
   font-size: 14px;
 
@@ -986,7 +1012,7 @@ main {
 
   margin: 4px 0 0;
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
   font-size: 12px;
 
@@ -1004,7 +1030,7 @@ main {
 
   border-radius: 8px;
 
-  color: var(--vf-ink-soft);
+  color: var(--vf-text);
 
   background: #292923;
 
@@ -1034,7 +1060,7 @@ main {
 
 .analysis-limits small {
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
   font-size: 10px;
 
@@ -1076,7 +1102,7 @@ main {
 
 .analysis-preparation-side span {
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
   font-size: 12px;
 
@@ -1084,7 +1110,7 @@ main {
 
 .analysis-most-common-error strong {
 
-  color: var(--vf-ink-soft);
+  color: var(--vf-text);
 
   font-size: 13px;
 
@@ -1118,7 +1144,7 @@ main {
 
   margin: 3px 0 0;
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
   font-size: 11px;
 
@@ -1126,7 +1152,7 @@ main {
 
 .analysis-history-number {
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
   font-size: 12px;
 
@@ -1142,7 +1168,7 @@ main {
 
   border-radius: 12px;
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
   background: #1c1c18;
 
@@ -1206,7 +1232,7 @@ main {
 
   padding-left: 21px;
 
-  color: var(--vf-ink-soft);
+  color: var(--vf-text);
 
   font-size: 13px;
 
@@ -1232,9 +1258,9 @@ main {
 
   border-radius: 50%;
 
-  color: var(--vf-blue);
+  color: var(--vf-accent);
 
-  background: var(--vf-mint-light);
+  background: var(--vf-accent-soft);
 
   content: "✓";
 
@@ -1258,7 +1284,7 @@ main {
 
   color: #11110d;
 
-  background: linear-gradient(135deg, #f7d64d, var(--vf-blue));
+  background: linear-gradient(135deg, #f7d64d, var(--vf-accent));
 
   box-shadow: 0 10px 20px rgba(242, 198, 46, 0.18);
 
@@ -1330,11 +1356,11 @@ main {
 
   place-items: center;
 
-  border: 8px solid var(--vf-blue-light);
+  border: 8px solid var(--vf-accent-soft);
 
   border-radius: 50%;
 
-  color: var(--vf-blue-dark);
+  color: var(--vf-accent);
 
   background: #171713;
 
@@ -1360,13 +1386,13 @@ main {
 
 .analysis-finished-total {
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
 }
 
 .analysis-finished-total strong {
 
-  color: var(--vf-blue-dark);
+  color: var(--vf-accent);
 
   font-size: 1.8rem;
 
@@ -1408,7 +1434,7 @@ main {
 
   margin-bottom: 18px;
 
-  color: var(--vf-red);
+  color: var(--vf-danger);
 
   font-size: 58px;
 
@@ -1420,7 +1446,7 @@ main {
 
   margin: 0 0 14px;
 
-  color: var(--vf-ink);
+  color: var(--vf-text);
 
   font-size: 30px;
 
@@ -1432,7 +1458,7 @@ main {
 
   margin: 0;
 
-  color: var(--vf-muted);
+  color: var(--vf-text-muted);
 
   font-size: 17px;
 

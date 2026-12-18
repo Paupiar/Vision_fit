@@ -1,12 +1,89 @@
+/* ==================================================
+   SISTEMA VISUAL DE VISIÓN FIT
+   ==================================================
+   Tokens de color, tipografía, espaciado, radios, sombras y movimiento.
+   Paleta: negro, amarillo (#F2C62E) y blanco roto. El amarillo se reserva para
+   lo que importa ahora (paso actual, acción principal, siguiente objetivo).
+   Todos los textos atenuados cumplen 4,5:1 sobre cualquier superficie
+   (#A9A89F da 6,2:1 sobre la superficie más clara). */
+
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #142236;
-  background: #f4f7fb;
+  /* ---------- Color ---------- */
+  --vf-bg: #0e0e0c;            /* fondo de la página (casi negro, no negro puro) */
+  --vf-surface-1: #161613;     /* tarjetas */
+  --vf-surface-2: #1e1e1a;     /* tarjetas dentro de tarjetas, hover */
+  --vf-surface-3: #282823;     /* controles y zonas destacadas */
+  --vf-line: #34342e;          /* bordes decorativos */
+  --vf-line-strong: #6b6a60;   /* bordes de controles (3:1 sobre las superficies) */
+  --vf-text: #f2f1ec;          /* texto principal (blanco roto) */
+  --vf-text-muted: #a9a89f;    /* texto secundario (≥ 6,2:1 sobre las superficies) */
+  --vf-accent: #f2c62e;        /* amarillo de la marca */
+  --vf-accent-ink: #0e0e0c;    /* texto sobre amarillo (11,9:1) */
+  --vf-accent-soft: rgba(242, 198, 46, 0.12); /* fondo tenue de lo seleccionado */
+  --vf-danger: #ff7a66;        /* avisos: siempre acompañado de icono y texto */
+  --vf-danger-soft: rgba(255, 122, 102, 0.12);
+
+  /* ---------- Tipografía ---------- */
+  --vf-font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --vf-font-body: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Escala corta: 12 / 14 / 16 / 20 / 28 / 40 / 64. */
+  --vf-fs-12: 0.75rem;
+  --vf-fs-14: 0.875rem;
+  --vf-fs-16: 1rem;
+  --vf-fs-20: 1.25rem;
+  --vf-fs-28: 1.75rem;
+  --vf-fs-40: 2.5rem;
+  --vf-fs-64: 4rem;
+  /* Única excepción a la escala: el contador de repeticiones, legible a 2 metros (64–96 px). */
+  --vf-fs-counter: clamp(4rem, 7vw, 6rem);
+
+  /* ---------- Espaciado (escala de 4 px) ---------- */
+  --vf-space-1: 4px;
+  --vf-space-2: 8px;
+  --vf-space-3: 12px;
+  --vf-space-4: 16px;
+  --vf-space-5: 20px;
+  --vf-space-6: 24px;
+  --vf-space-8: 32px;
+  --vf-space-10: 40px;
+  --vf-space-12: 48px;
+  --vf-space-16: 64px;
+
+  /* ---------- Forma ---------- */
+  --vf-radius-sm: 8px;         /* controles pequeños, insignias */
+  --vf-radius: 12px;           /* la única forma de tarjeta de toda la app */
+  --vf-radius-pill: 999px;
+  --vf-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px rgba(0, 0, 0, 0.35);
+  --vf-shadow-raised: 0 16px 40px rgba(0, 0, 0, 0.5);
+
+  /* ---------- Controles ---------- */
+  --vf-control-h: 48px;        /* altura mínima de botón */
+  --vf-control-h-analysis: 56px; /* en la pantalla de análisis */
+  --vf-focus-ring: 0 0 0 2px var(--vf-bg), 0 0 0 4px var(--vf-accent);
+
+  /* ---------- Movimiento (solo transform y opacity, 150–250 ms) ---------- */
+  --vf-dur-fast: 150ms;
+  --vf-dur: 200ms;
+  --vf-dur-slow: 250ms;
+  --vf-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Tema oscuro desde el primer pintado: sin destello blanco al cargar. */
+  color-scheme: dark;
+  color: var(--vf-text);
+  background: var(--vf-bg);
+  font-family: var(--vf-font-body);
+  font-size: 100%;
+  line-height: 1.5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color-scheme: light;
+}
+
+* ,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html,
@@ -18,6 +95,9 @@ body,
 
 body {
   min-height: 100svh;
+  margin: 0;
+  background: var(--vf-bg);
+  color: var(--vf-text);
 }
 
 #root {
@@ -29,4 +109,48 @@ input,
 select,
 textarea {
   font: inherit;
+  color: inherit;
+}
+
+/* Cifras alineadas en columnas en toda la app. */
+strong,
+output,
+.vf-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Foco visible en todo: anillo amarillo de 2 px separado del elemento. */
+:focus-visible {
+  outline: 2px solid var(--vf-accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--vf-accent);
+  color: var(--vf-accent-ink);
+}
+
+/* Texto solo para lectores de pantalla. */
+.vf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Sin animaciones si el sistema pide movimiento reducido. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
