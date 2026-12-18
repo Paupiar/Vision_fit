@@ -35,7 +35,8 @@ export type EjercicioId =
   "elevaciones-frontales" |
   "patada-triceps" |
   "fondos" |
-  "flexiones-pica";
+  "flexiones-pica" |
+  "remo-barra";
 
 
 // --------------------------------------------------
@@ -360,6 +361,29 @@ export const EJERCICIOS:
 
       icono: "⋀",
       descripcion: "Bajada con la cadera alta",
+      usaLado: true,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // REMO CON BARRA (tiron). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "remo-barra",
+
+      grupo:
+        "tiron",
+
+      nombre:
+        "Remo con barra",
+
+      icono: "⇠",
+      descripcion: "Recorrido y tronco estable",
       usaLado: true,
 
       disponible:

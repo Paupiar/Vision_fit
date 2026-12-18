@@ -804,3 +804,28 @@ test('flexiones en pica: con las manos por encima de los hombros (no es la postu
   ejecutarSecuencia(d, e, construirPica, [170, 135, 110, 90, 110, 135, 170].map(v => [v, { invertir: true }]));
   assert.equal(e.historial.length, 0);
 });
+
+// ---------- TIRÓN 1: REMO INCLINADO CON BARRA (lateral, tronco inclinado) ----------
+// Cadera en (0,0), hombro a 100 px con inclinación `tronco` (70º por defecto), brazo colgando 50 px y muñeca
+// según el ángulo del codo.
+const remo = cargarPerezoso('../.test-build/ejercicios/remo.js');
+function construirRemo(a, { tronco = 70, perdida = false }) {
+  const cad = punto(0, 0), h = punto(100 * Math.sin(rad(tronco)), -100 * Math.cos(rad(tronco)));
+  const c = punto(h.x, h.y + 50, perdida ? 0.5 : 1);
+  return { hombro: h, codo: c, muneca: tercerPunto(h, c, a), cadera: cad };
+}
+const casosRemo = id => ({
+  id, grupo: 'tiron',
+  completa: [165, 130, 105, 85, 105, 130, 165],
+  parcial: [165, 130, 115, 110, 115, 130, 165],
+  avisos: [
+    { id: 'tronco', activa: [165, [130, { tronco: 50 }], [105, { tronco: 50 }], [85, { tronco: 50 }], 105, 130, 165],
+      noActiva: [165, [130, { tronco: 50 }], [105, { tronco: 50 }], [85, { tronco: 60 }], 105, 130, 165] },
+  ],
+});
+pruebasEjercicio('remo con barra', () => remo.DEFINICION_REMO_BARRA, construirRemo, casosRemo('remo-barra'));
+test('remo con barra: de pie (tronco casi vertical) no cuenta', () => {
+  const d = remo.DEFINICION_REMO_BARRA, e = motor.crearEstadoEjercicio(d);
+  ejecutarSecuencia(d, e, construirRemo, [165, 130, 105, 85, 105, 130, 165].map(v => [v, { tronco: 10 }]));
+  assert.equal(e.historial.length, 0);
+});

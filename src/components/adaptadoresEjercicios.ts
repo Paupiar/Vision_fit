@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_REMO_BARRA } from '../ejercicios/remo';
+import { LANDMARKS_REMO } from '../ejercicios/landmarks';
 import { DEFINICION_FLEXIONES_PICA } from '../ejercicios/flexionesPica';
 import { LANDMARKS_FLEXIONES_PICA } from '../ejercicios/landmarks';
 import { DEFINICION_FONDOS } from '../ejercicios/fondos';
@@ -406,6 +408,21 @@ const ADAPTADOR_FLEXIONES_PICA = adaptadorDesdeDefinicion(DEFINICION_FLEXIONES_P
   mensajeInicial: 'Colócate de lado y muestra el cuerpo entero',
 });
 
+// REMO INCLINADO CON BARRA (lateral)
+const ADAPTADOR_REMO_BARRA = adaptadorDesdeDefinicion(DEFINICION_REMO_BARRA, {
+  nombre: 'remo con barra', puntos: lado => LANDMARKS_REMO[lado],
+  obligatorios: ['hombro', 'codo', 'muneca', 'cadera'],
+  conexiones: [['hombro', 'codo'], ['codo', 'muneca'], ['hombro', 'cadera']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis del remo con barra.',
+  instrucciones: ['Coloca la cámara de lado, a la altura de la cadera, a unos 2-3 metros.',
+    'El lado elegido debe mirar a la cámara: hombro, codo, muñeca y cadera visibles.',
+    'Inclina el tronco hacia delante con las rodillas algo flexionadas.',
+    'Empieza con los brazos extendidos sujetando la barra.'],
+  valorDetalle: lado => `Lado ${lado}`,
+  mensajeCuentaAtras: 'Inclina el tronco con los brazos extendidos. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra el brazo y la cadera',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -417,6 +434,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'patada-triceps': ADAPTADOR_PATADA_TRICEPS,
   'fondos': ADAPTADOR_FONDOS,
   'flexiones-pica': ADAPTADOR_FLEXIONES_PICA,
+  'remo-barra': ADAPTADOR_REMO_BARRA,
 };
 
 // ==================================================

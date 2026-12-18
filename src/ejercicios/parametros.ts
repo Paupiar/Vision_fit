@@ -136,3 +136,12 @@ export const PARAMETROS_FLEXIONES_PICA = {
   conteo: { reposo: 155, inicio: 140, objetivo: 95, excursionMinima: 30, framesMovimientoMinimos: 3 },
   anguloMaximoCadera: 140, framesErrorConsecutivos: 3,
 };
+// REMO INCLINADO CON BARRA (lateral, ángulo del codo). A calibrar:
+// - conteo: reposo >= 150 (brazo colgando), inicio <= 135, objetivo <= 90 (barra cerca del cuerpo); excursión mínima 30º
+// - inclinacionMinimaTronco 30: postura para empezar (tronco inclinado al menos 30º respecto a la vertical)
+// - subidaMaximaTronco 15: el tronco no debe levantarse más de 15º respecto al reposo
+// - framesErrorConsecutivos 3: persistencia del aviso
+export const PARAMETROS_REMO_BARRA = {
+  conteo: { reposo: 150, inicio: 135, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 },
+  inclinacionMinimaTronco: 30, subidaMaximaTronco: 15, framesErrorConsecutivos: 3,
+};
