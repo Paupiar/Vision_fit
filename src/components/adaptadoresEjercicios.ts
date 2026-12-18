@@ -18,6 +18,8 @@ import { analizarElevacionesLaterales, calcularResumenSesionElevaciones, crearEs
 import { analizarSentadillaFrontal, calcularResumenSesionSentadillaFrontal, crearEstadoSentadillaFrontal, interrumpirSentadillaFrontal } from '../ejercicios/sentadillaFrontal';
 import { analizarEjercicio, calcularResumenEjercicio, crearEstadoEjercicio, interrumpirEjercicio } from '../ejercicios/motorEjercicio';
 import type { DefinicionEjercicio } from '../ejercicios/motorEjercicio';
+import { DEFINICION_SENTADILLA_BULGARA } from '../ejercicios/sentadillaBulgara';
+import { LANDMARKS_SENTADILLA_BULGARA } from '../ejercicios/landmarks';
 import { DEFINICION_JALON_PECHO } from '../ejercicios/jalonPecho';
 import { LANDMARKS_JALON_PECHO } from '../ejercicios/landmarks';
 import { DEFINICION_REMO_INVERTIDO } from '../ejercicios/remoInvertido';
@@ -489,6 +491,20 @@ const ADAPTADOR_JALON_PECHO = adaptadorDesdeDefinicion(DEFINICION_JALON_PECHO, {
   mensajeInicial: 'Colócate de frente y muestra los dos brazos',
 });
 
+// SENTADILLA BÚLGARA (lateral, pierna delantera)
+const ADAPTADOR_SENTADILLA_BULGARA = adaptadorDesdeDefinicion(DEFINICION_SENTADILLA_BULGARA, {
+  nombre: 'sentadilla búlgara', puntos: lado => LANDMARKS_SENTADILLA_BULGARA[lado],
+  obligatorios: ['cadera', 'rodilla', 'tobillo'],
+  conexiones: [['hombro', 'cadera'], ['cadera', 'rodilla'], ['rodilla', 'tobillo']],
+  introduccion: 'Colócate correctamente antes de iniciar el análisis de la sentadilla búlgara.',
+  instrucciones: ['Coloca la cámara de lado, a la altura de la cadera, a unos 2-3 metros.',
+    'La pierna delantera debe mirar a la cámara: hombro, cadera, rodilla y tobillo visibles.',
+    'Apoya el pie trasero en un banco y empieza de pie.'],
+  valorDetalle: lado => `Pierna delantera ${lado}`,
+  mensajeCuentaAtras: 'Ponte de pie con el pie trasero en el banco. El análisis comenzará al terminar la cuenta atrás.',
+  mensajeInicial: 'Colócate de lado y muestra la pierna delantera',
+});
+
 // Lista de adaptadores por ejercicio. Solo contiene los ejercicios nuevos.
 export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   flexiones: ADAPTADOR_FLEXIONES,
@@ -505,6 +521,7 @@ export const ADAPTADORES: Partial<Record<EjercicioId, AdaptadorEjercicio>> = {
   'dominadas': ADAPTADOR_DOMINADAS,
   'remo-invertido': ADAPTADOR_REMO_INVERTIDO,
   'jalon-pecho': ADAPTADOR_JALON_PECHO,
+  'sentadilla-bulgara': ADAPTADOR_SENTADILLA_BULGARA,
 };
 
 // ==================================================

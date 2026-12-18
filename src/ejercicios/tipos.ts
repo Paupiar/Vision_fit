@@ -40,7 +40,8 @@ export type EjercicioId =
   "remo-mancuerna" |
   "dominadas" |
   "remo-invertido" |
-  "jalon-pecho";
+  "jalon-pecho" |
+  "sentadilla-bulgara";
 
 
 // --------------------------------------------------
@@ -481,6 +482,29 @@ export const EJERCICIOS:
       icono: "⬇️",
       descripcion: "Codos de frente; simetría",
       usaLado: false,
+
+      disponible:
+        true
+    },
+
+
+    // ------------------------------------------------
+    // SENTADILLA BÚLGARA (piernas). Umbrales provisionales (a calibrar).
+    // ------------------------------------------------
+
+    {
+      id:
+        "sentadilla-bulgara",
+
+      grupo:
+        "piernas",
+
+      nombre:
+        "Sentadilla búlgara",
+
+      icono: "🪑",
+      descripcion: "Rodilla de lado; tronco",
+      usaLado: true,
 
       disponible:
         true

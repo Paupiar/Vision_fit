@@ -177,3 +177,11 @@ export const PARAMETROS_JALON_PECHO = {
   conteo: { reposo: 150, inicio: 135, objetivo: 90, excursionMinima: 30, framesMovimientoMinimos: 3 },
   diferenciaMaximaCodos: 15, porcentajeAsimetria: 20,
 };
+// SENTADILLA BÚLGARA (lateral, rodilla delantera). A calibrar:
+// - conteo: reposo >= 155 (de pie), inicio <= 140, objetivo <= 100; excursión mínima 30º
+// - inclinacionMaximaTronco 35: algo más permisivo que la sentadilla (con un pie atrás el tronco se inclina más)
+// - framesErrorConsecutivos 3: persistencia del aviso
+export const PARAMETROS_SENTADILLA_BULGARA = {
+  conteo: { reposo: 155, inicio: 140, objetivo: 100, excursionMinima: 30, framesMovimientoMinimos: 3 },
+  inclinacionMaximaTronco: 35, framesErrorConsecutivos: 3,
+};

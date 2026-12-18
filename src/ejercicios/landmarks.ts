@@ -325,3 +325,16 @@ const PUNTOS_JALON_PECHO = {
   hombroIzquierdo: 11, hombroDerecho: 12, codoIzquierdo: 13, codoDerecho: 14, munecaIzquierda: 15, munecaDerecha: 16
 };
 export const LANDMARKS_JALON_PECHO = { izquierdo: PUNTOS_JALON_PECHO, derecho: PUNTOS_JALON_PECHO };
+
+
+// ==================================================
+// SENTADILLA BÚLGARA (vista lateral, pierna delantera)
+// ==================================================
+// IZQUIERDO: 11 hombro (opcional), 23 cadera, 25 rodilla, 27 tobillo
+// DERECHO:   12 hombro (opcional), 24 cadera, 26 rodilla, 28 tobillo
+// ==================================================
+
+export const LANDMARKS_SENTADILLA_BULGARA = {
+  izquierdo: { hombro: 11, cadera: 23, rodilla: 25, tobillo: 27 },
+  derecho: { hombro: 12, cadera: 24, rodilla: 26, tobillo: 28 }
+};

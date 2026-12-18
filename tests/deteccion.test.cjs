@@ -907,3 +907,22 @@ test('jalón al pecho: con los brazos abajo no cuenta (no es la postura)', () =>
   ejecutarSecuencia(d, e, abajo, [165, 130, 105, 85, 105, 130, 165].map(v => [v, {}]));
   assert.equal(e.historial.length, 0);
 });
+
+// ---------- PIERNAS 1: SENTADILLA BÚLGARA (lateral, pierna delantera) ----------
+// Cadera en (0,0), rodilla debajo, tobillo según el ángulo de la rodilla y hombro con inclinación `tronco`.
+const bulgara = cargarPerezoso('../.test-build/ejercicios/sentadillaBulgara.js');
+function construirBulgara(a, { tronco = 10, hombro = true, perdida = false }) {
+  const c = punto(0, 0), r = punto(0, 100, perdida ? 0.5 : 1);
+  return { cadera: c, rodilla: r, tobillo: tercerPunto(c, r, a),
+    hombro: hombro ? punto(100 * Math.sin(rad(tronco)), -100 * Math.cos(rad(tronco))) : null };
+}
+pruebasEjercicio('sentadilla búlgara', () => bulgara.DEFINICION_SENTADILLA_BULGARA, construirBulgara, {
+  id: 'sentadilla-bulgara', grupo: 'piernas',
+  completa: [170, 135, 115, 95, 115, 135, 170],
+  parcial: [170, 135, 115, 108, 115, 135, 170],
+  avisos: [
+    { id: 'tronco', activa: [170, [135, { tronco: 45 }], [115, { tronco: 45 }], [95, { tronco: 45 }], 115, 135, 170],
+      noActiva: [170, [135, { tronco: 45 }], [115, { tronco: 45 }], [95, { tronco: 30 }], 115, 135, 170],
+      noEvaluado: [170, 135, [115, { hombro: false }], 95, 115, 135, 170] },
+  ],
+});
