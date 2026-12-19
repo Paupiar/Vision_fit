@@ -154,7 +154,7 @@ function ResultadoSesion(
 
 
         {props.finalizado && (
-          <div className="analysis-feedback-main">
+          <div className="analysis-feedback-main analysis-valoracion">
 
             <span>
               Valoración
@@ -257,7 +257,7 @@ function ResultadoSesion(
 
 
         {props.finalizado && (
-          <div className="analysis-feedback-main">
+          <div className="analysis-feedback-main analysis-objetivo">
 
             <span>
               Siguiente objetivo

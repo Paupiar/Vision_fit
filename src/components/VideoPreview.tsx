@@ -1,4 +1,5 @@
 import DetalleIntento from './DetalleIntento';
+import ResultadoIntento from './ResultadoIntento';
 // Ejercicios nuevos: pantalla genérica + adaptador por ejercicio.
 import EjercicioNuevoVideoPreview from './EjercicioNuevoVideoPreview';
 import { ADAPTADORES } from './adaptadoresEjercicios';
@@ -1596,16 +1597,7 @@ function CurlVideoPreview(
               NO debe verse como espejo. */}
 
           <div
-            style={{
-              position:
-                "relative",
-
-              width:
-                "100%",
-
-              maxWidth:
-                "640px"
-            }}
+            className="video-stage"
           >
 
             <video
@@ -1659,25 +1651,7 @@ function CurlVideoPreview(
                 manejarSeekVideo
               }
 
-              style={{
-                width:
-                  "100%",
-
-                height:
-                  "auto",
-
-                display:
-                  "block",
-
-                position:
-                  "relative",
-
-                zIndex:
-                  1,
-
-                borderRadius:
-                  "8px"
-              }}
+              className="video-stage-media"
             />
 
 
@@ -1686,30 +1660,7 @@ function CurlVideoPreview(
                 canvasVideoRef
               }
 
-              style={{
-                position:
-                  "absolute",
-
-                top:
-                  0,
-
-                left:
-                  0,
-
-                width:
-                  "100%",
-
-                height:
-                  "100%",
-
-                zIndex:
-                  2,
-
-                // Los controles del vídeo
-                // siguen funcionando.
-                pointerEvents:
-                  "none"
-              }}
+              className="video-stage-canvas"
             />
 
           </div>
@@ -1745,14 +1696,14 @@ function CurlVideoPreview(
               </div>
 
 
-              <div className="analysis-repetition-counter">
+              <div className="analysis-repetition-counter" aria-live="polite" aria-atomic="true">
 
                 <span>
                   Repeticiones
                 </span>
 
 
-                <strong>
+                <strong key={repeticionesVideo}>
                   {repeticionesVideo}
                 </strong>
 
@@ -2019,7 +1970,7 @@ function CurlVideoPreview(
                     </span>
 
                     <strong>
-                      {repeticion.resultado}
+                      <ResultadoIntento texto={repeticion.resultado} />
                     </strong>
                       <DetalleIntento registro={repeticion} />
 
@@ -3209,16 +3160,7 @@ function SentadillaVideoPreviewIntegrado(
             NO debe verse como espejo. */}
 
         <div
-          style={{
-            position:
-              "relative",
-
-            width:
-              "100%",
-
-            maxWidth:
-              "640px"
-          }}
+          className="video-stage"
         >
 
           <video
@@ -3261,19 +3203,7 @@ function SentadillaVideoPreviewIntegrado(
               videoTerminado
             }
 
-            style={{
-              width:
-                "100%",
-
-              height:
-                "auto",
-
-              display:
-                "block",
-
-              borderRadius:
-                "8px"
-            }}
+            className="video-stage-media"
           />
 
 
@@ -3282,25 +3212,7 @@ function SentadillaVideoPreviewIntegrado(
               canvasRef
             }
 
-            style={{
-              position:
-                "absolute",
-
-              top:
-                0,
-
-              left:
-                0,
-
-              width:
-                "100%",
-
-              height:
-                "100%",
-
-              pointerEvents:
-                "none"
-            }}
+            className="video-stage-canvas"
           />
 
         </div>
@@ -3336,14 +3248,14 @@ function SentadillaVideoPreviewIntegrado(
             </div>
 
 
-            <div className="analysis-repetition-counter">
+            <div className="analysis-repetition-counter" aria-live="polite" aria-atomic="true">
 
               <span>
                 Repeticiones
               </span>
 
 
-              <strong>
+              <strong key={repeticiones}>
                 {repeticiones}
               </strong>
 
@@ -3599,7 +3511,7 @@ function SentadillaVideoPreviewIntegrado(
 
                   <div>
                     <strong>
-                      {repeticion.resultado}
+                      <ResultadoIntento texto={repeticion.resultado} />
                     </strong>
                       <DetalleIntento registro={repeticion} />
 
@@ -4744,16 +4656,7 @@ function PressHombroVideoPreviewIntegrado(
             NO debe verse como espejo. */}
 
         <div
-          style={{
-            position:
-              "relative",
-
-            width:
-              "100%",
-
-            maxWidth:
-              "640px"
-          }}
+          className="video-stage"
         >
 
           <video
@@ -4796,19 +4699,7 @@ function PressHombroVideoPreviewIntegrado(
               videoTerminado
             }
 
-            style={{
-              width:
-                "100%",
-
-              height:
-                "auto",
-
-              display:
-                "block",
-
-              borderRadius:
-                "8px"
-            }}
+            className="video-stage-media"
           />
 
 
@@ -4817,25 +4708,7 @@ function PressHombroVideoPreviewIntegrado(
               canvasRef
             }
 
-            style={{
-              position:
-                "absolute",
-
-              top:
-                0,
-
-              left:
-                0,
-
-              width:
-                "100%",
-
-              height:
-                "100%",
-
-              pointerEvents:
-                "none"
-            }}
+            className="video-stage-canvas"
           />
 
         </div>
@@ -4871,14 +4744,14 @@ function PressHombroVideoPreviewIntegrado(
             </div>
 
 
-            <div className="analysis-repetition-counter">
+            <div className="analysis-repetition-counter" aria-live="polite" aria-atomic="true">
 
               <span>
                 Repeticiones
               </span>
 
 
-              <strong>
+              <strong key={repeticiones}>
                 {repeticiones}
               </strong>
 
@@ -5127,7 +5000,7 @@ function PressHombroVideoPreviewIntegrado(
 
                   <div>
                     <strong>
-                      {repeticion.resultado}
+                      <ResultadoIntento texto={repeticion.resultado} />
                     </strong>
                       <DetalleIntento registro={repeticion} />
 

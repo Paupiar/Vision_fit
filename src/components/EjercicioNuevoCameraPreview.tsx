@@ -11,6 +11,7 @@ import { useCamaraPose } from '../mediapipe/useCamaraPose';
 import ControlSesion from './ControlSesion';
 import ResultadoSesion from './ResultadoSesion';
 import DetalleIntento from './DetalleIntento';
+import ResultadoIntento from './ResultadoIntento';
 import { dibujarEsqueleto, extraerPuntos } from './adaptadoresEjercicios';
 import type { AdaptadorEjercicio, AvisoVisible, IntentoVisible, MetricaVisible, ResumenVisible } from './adaptadoresEjercicios';
 
@@ -188,7 +189,7 @@ export function PanelEnDirecto(props: { etiqueta: string; repeticiones: number; 
       </div>
       <div className="analysis-repetition-counter" aria-live="polite" aria-atomic="true">
         <span>Repeticiones</span>
-        <strong>{props.repeticiones}</strong>
+        <strong key={props.repeticiones}>{props.repeticiones}</strong>
       </div>
     </div>
     <div className="analysis-metrics-grid">
@@ -221,7 +222,7 @@ export function HistorialYResumen(props: { finalizado: boolean; resumen: Resumen
     {props.historial.map(intento => <div key={intento.numero} className="analysis-history-item">
       <span className="analysis-history-number">Intento {intento.numero}</span>
       <div>
-        <strong>{intento.resultado}</strong>
+        <strong><ResultadoIntento texto={intento.resultado} /></strong>
         <DetalleIntento registro={intento.registro} />
         {intento.detalles.map(linea => <p key={linea}>{linea}</p>)}
       </div>

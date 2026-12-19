@@ -154,14 +154,14 @@ export default function EjercicioNuevoVideoPreview(props: Props) {
     <div className="vision-fit-camera-column">
       <p><strong>Vídeo:</strong> {props.nombreVideo}</p>
       {/* No se usa camera-container porque el vídeo grabado NO debe verse como espejo. */}
-      <div style={{ position: 'relative', width: '100%', maxWidth: '640px' }}>
+      <div className="video-stage">
         <video ref={videoRef} src={props.urlVideo} controls controlsList="nofullscreen" playsInline
           aria-label={`Vídeo ${props.nombreVideo} para analizar ${adaptador.nombre}`}
           onPlaying={iniciarAnalisisVideo} onPause={pausarAnalisisVideo} onSeeking={detenerAnalisisVideo}
           onSeeked={manejarSeekVideo} onEnded={videoTerminado}
-          style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '8px' }} />
+          className="video-stage-media" />
         <canvas ref={canvasRef} aria-hidden="true"
-          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
+          className="video-stage-canvas" />
       </div>
     </div>
     <div className="vision-fit-data-column">

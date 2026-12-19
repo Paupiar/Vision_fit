@@ -1,4 +1,5 @@
 import DetalleIntento from './DetalleIntento';
+import ResultadoIntento from './ResultadoIntento';
 // Ejercicios nuevos: pantalla genérica + adaptador por ejercicio.
 import EjercicioNuevoCameraPreview from './EjercicioNuevoCameraPreview';
 import { ADAPTADORES } from './adaptadoresEjercicios';
@@ -1132,14 +1133,14 @@ function CurlCameraPreview(
                     </div>
 
 
-                    <div className="analysis-repetition-counter">
+                    <div className="analysis-repetition-counter" aria-live="polite" aria-atomic="true">
 
                       <span>
                         Repeticiones
                       </span>
 
 
-                      <strong>
+                      <strong key={repeticiones}>
                         {repeticiones}
                       </strong>
 
@@ -1341,7 +1342,7 @@ function CurlCameraPreview(
 
 
                     <strong>
-                      {repeticion.resultado}
+                      <ResultadoIntento texto={repeticion.resultado} />
                     </strong>
                       <DetalleIntento registro={repeticion} />
 
@@ -2337,14 +2338,14 @@ function SentadillaCameraPreview(
             </div>
 
 
-            <div className="analysis-repetition-counter">
+            <div className="analysis-repetition-counter" aria-live="polite" aria-atomic="true">
 
               <span>
                 Repeticiones
               </span>
 
 
-              <strong>
+              <strong key={repeticiones}>
                 {repeticiones}
               </strong>
 
@@ -2567,7 +2568,7 @@ function SentadillaCameraPreview(
                     <div>
 
                       <strong>
-                        {repeticion.resultado}
+                        <ResultadoIntento texto={repeticion.resultado} />
                       </strong>
                       <DetalleIntento registro={repeticion} />
 
@@ -3528,14 +3529,14 @@ function PressHombroCameraPreview(
             </div>
 
 
-            <div className="analysis-repetition-counter">
+            <div className="analysis-repetition-counter" aria-live="polite" aria-atomic="true">
 
               <span>
                 Repeticiones
               </span>
 
 
-              <strong>
+              <strong key={repeticiones}>
                 {repeticiones}
               </strong>
 
@@ -3733,7 +3734,7 @@ function PressHombroCameraPreview(
                     <div>
 
                       <strong>
-                        {repeticion.resultado}
+                        <ResultadoIntento texto={repeticion.resultado} />
                       </strong>
                       <DetalleIntento registro={repeticion} />
 
