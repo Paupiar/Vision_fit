@@ -291,7 +291,7 @@ export function dibujarLandmark(
   contexto.fillStyle =
     verde
       ? "limegreen"
-      : "red";
+      : "#f2f1ec"; // blanco roto de la paleta (antes rojo)
 
 
   contexto.fill();
@@ -347,7 +347,7 @@ export function dibujarConexion(
   contexto.strokeStyle =
     verde
       ? "limegreen"
-      : "blue";
+      : "#f2c62e"; // amarillo de la marca (antes azul)
 
 
   contexto.stroke();

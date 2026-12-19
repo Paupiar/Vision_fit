@@ -525,8 +525,15 @@ button.wizard-step-control {
   flex-wrap: wrap;
 }
 
+/* El texto ocupa el hueco libre; la ilustración baja a su propia línea si no cabe. */
+.source-card .choice-card-copy {
+  flex: 1 1 0;
+}
+
 .source-card-placement {
   display: flex;
+  flex: 1 0 auto;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--vf-space-3);
   margin-left: auto;
@@ -1086,6 +1093,7 @@ button.wizard-step-control {
 /* Valoración en grande. */
 .analysis-feedback-main.analysis-valoracion {
   display: block;
+  margin-top: var(--vf-space-4);
   border-left-width: 1px;
   background: var(--vf-surface-2);
 }
